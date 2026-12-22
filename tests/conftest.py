@@ -1,7 +1,6 @@
 """Shared fixtures. Every lifter, meet and result in the tests is invented."""
 
 import json
-import subprocess
 import zipfile
 from pathlib import Path
 
@@ -70,28 +69,32 @@ def workspace(tmp_path, monkeypatch):
 
 @pytest.fixture
 def run_pipeline(workspace, monkeypatch):
-    """Return a function that runs all steps on a small invented release."""
+    """Return a function that runs all steps on a small invented release.
+
+    It returns True when the dbt build succeeded.
+    """
+    # Importing dbt takes several seconds, so only the end-to-end tests pay for it.
+    from dbt.adapters.duckdb.connections import DuckDBConnectionManager
+    from dbt.cli.main import dbtRunner
+
     target_dir = workspace / "dbt_target"
     monkeypatch.setattr(config, "DBT_RESULTS_FILE", target_dir / "run_results.json")
 
-    def run(rows: list[dict], release: str) -> subprocess.CompletedProcess:
+    def run(rows: list[dict], release: str) -> bool:
         zip_file = make_zip(workspace / "download.zip", rows, release)
         ingest.ingest_zip(zip_file, min_rows=1)
         fingerprint.main()
-        return subprocess.run(
-            [
-                "dbt",
-                "build",
-                *("--project-dir", "transform", "--profiles-dir", "transform"),
-                *("--target-path", str(target_dir), "--log-path", str(workspace / "logs")),
-                # The fixtures are far too small for the rules about the full data.
-                *("--exclude", "tag:full_data"),
-                *("--vars", json.dumps({"min_group_size": 1})),
-            ],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
+        command = [
+            "build",
+            *("--project-dir", "transform", "--profiles-dir", "transform"),
+            *("--target-path", str(target_dir), "--log-path", str(workspace / "logs")),
+            # The fixtures are far too small for the rules about the full data.
+            *("--exclude", "tag:full_data"),
+            *("--vars", json.dumps({"min_group_size": 1})),
+        ]
+        succeeded = dbtRunner().invoke(command).success
+        # dbt keeps the database file open, which would block the next step.
+        DuckDBConnectionManager.close_all_connections()
+        return succeeded
 
     return run

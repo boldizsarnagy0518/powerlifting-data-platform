@@ -42,24 +42,45 @@ follows a hard second.
 
 ```sql weight_classes
 select
+    sex,
     weight_class,
     class_order,
     if(weight_class = 'All', 'All', weight_class || ' kg') as label
 from opl.third_attempt_success
-where sex = '${inputs.sex}'
+where sex != 'All'
 group by all
-order by class_order
+order by sex, class_order
 ```
 
+<!-- Two menus, because Evidence would keep a men's class selected after a switch to women. -->
+
+{#if inputs.sex === 'M'}
+
 <Dropdown
-    name=weight_class
+    name=mens_class
     title="Weight class"
     data={weight_classes}
+    where="sex = 'M'"
     value=weight_class
     label=label
     order=class_order
     defaultValue="All"
 />
+
+{:else if inputs.sex === 'F'}
+
+<Dropdown
+    name=womens_class
+    title="Weight class"
+    data={weight_classes}
+    where="sex = 'F'"
+    value=weight_class
+    label=label
+    order=class_order
+    defaultValue="All"
+/>
+
+{/if}
 
 <Dropdown name=equipment title="Equipment" defaultValue="All">
     <DropdownOption value="All" valueLabel="All" />
@@ -69,14 +90,22 @@ order by class_order
     <DropdownOption value="Multi-ply" valueLabel="Multi-ply" />
 </Dropdown>
 
-Weight classes appear after you choose men or women.
+{#if inputs.sex === 'All'}
+
+Choose men or women to filter by weight class.
+
+{/if}
 
 ```sql selected
 select *
 from opl.third_attempt_success
 where lift = '${inputs.lift}'
     and sex = '${inputs.sex}'
-    and weight_class = '${inputs.weight_class.value}'
+    and weight_class = case '${inputs.sex}'
+        when 'M' then '${inputs.mens_class.value}'
+        when 'F' then '${inputs.womens_class.value}'
+        else 'All'
+    end
     and equipment = '${inputs.equipment.value}'
 order by bin_order
 ```

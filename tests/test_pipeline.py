@@ -43,15 +43,13 @@ COMPARISON = """
 
 
 def test_two_releases(run_pipeline):
-    build = run_pipeline(FIRST_RELEASE, "2024-01-13-aaa111")
-    assert build.returncode == 0, build.stdout
+    assert run_pipeline(FIRST_RELEASE, "2024-01-13-aaa111")
     # Nothing to compare with yet, so the counts must be empty and not zero.
     assert fetch(COMPARISON) == [(None, None, None, None, None, 2)]
     export.main()
     assert len(list(config.SITE_DATA_DIR.glob("*.parquet"))) == len(export.PUBLIC_TABLES) + 1
 
-    build = run_pipeline(SECOND_RELEASE, "2024-01-20-bbb222")
-    assert build.returncode == 0, build.stdout
+    assert run_pipeline(SECOND_RELEASE, "2024-01-20-bbb222")
     assert fetch(COMPARISON) == [("2024-01-13-aaa111", 2, 2, 2, 2, 2)]
     export.main()
     assert [row["release_id"] for row in read_log(config.RELEASE_LOG)] == [
@@ -61,15 +59,13 @@ def test_two_releases(run_pipeline):
 
 
 def test_a_failed_check_keeps_the_last_good_export(run_pipeline):
-    run_pipeline(FIRST_RELEASE, "2024-01-13-aaa111")
+    assert run_pipeline(FIRST_RELEASE, "2024-01-13-aaa111")
     export.main()
     before = {file.name: file.read_bytes() for file in config.SITE_DATA_DIR.iterdir()}
 
     # An equipment value that nobody has seen before passes the file checks, but not dbt.
-    build = run_pipeline(
-        [*SECOND_RELEASE, result("Test Lifter 7", Equipment="Exoskeleton")], "2024-01-20-bbb222"
-    )
-    assert build.returncode != 0
+    bad_release = [*SECOND_RELEASE, result("Test Lifter 7", Equipment="Exoskeleton")]
+    assert not run_pipeline(bad_release, "2024-01-20-bbb222")
     with pytest.raises(export.ExportError, match="did not pass"):
         export.main()
 
