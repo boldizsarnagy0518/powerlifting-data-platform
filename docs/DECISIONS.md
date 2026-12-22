@@ -1,0 +1,130 @@
+# Decisions
+
+Short notes on the choices that shape this project. Each one lists what was rejected and why.
+
+## 1. Feasibility: the question can be answered, with coarser groups than first planned
+
+Measured on release `2026-12-19-ff7206c5` (4,100,791 rows). The rule was: at least 100,000 usable
+second-to-third attempt pairs per lift, and most groups with at least 200 attempts.
+
+| Lift | Usable pairs |
+|---|---|
+| Squat | 1,228,041 |
+| Bench press | 1,739,930 |
+| Deadlift | 1,318,756 |
+
+The first design had 9 jump sizes and 6 equipment types. Only 37% of its most detailed groups reached
+200 attempts, so it **failed** the rule. The final design has 6 jump sizes after a made second, 3 after a
+missed second, and 4 equipment types. Now 1,163 of 1,722 groups (68%) reach 200, and they hold 99.1% of
+the attempts at that level. Two dbt tests repeat this check on every build.
+
+*Rejected:* a lower limit than 200 (intervals wider than about ±7 points), and hiding groups without
+changing the design (most filter combinations would have been empty).
+
+## 2. Duplicate lifts count once
+
+A lifter who enters two divisions at one meet has two rows with the same lifts. That is 339,124 lifts, or
+3.5%. Lifts with the same lifter, meet, lift and first three attempts are counted once, and the first line
+in the file is kept.
+
+*Rejected:* removing only fully identical rows (this leaves most duplicates in), and keeping one row per
+lifter and meet (this would lose real second entries with different attempts).
+
+*Weak point:* the equipment category of the first line is used when the copies differ.
+
+## 3. All levels of the filters are calculated in dbt
+
+The page lets people choose "All" for sex, weight class and equipment. Small groups are hidden, so the page
+could not add up the visible groups to get a correct "All". `int_third_attempt_groups` uses
+`grouping sets` to calculate each level from the attempts.
+
+*Rejected:* sending single attempts to the browser. It would be slow and would publish row-level data.
+
+## 4. Wilson interval
+
+A 95% Wilson score interval works for small samples and for rates near 0% or 100%, and it is one formula.
+
+*Rejected:* the simple normal interval (it can go below 0% or above 100%) and a bootstrap by lifter. The
+bootstrap would respect that the same lifters appear many times, but it is slow and harder to explain. In
+two large groups the lifter-aware error was 2% and 10% larger than the simple one, so little is lost.
+
+## 5. Matching results between two releases
+
+The file has no stable ID. The matching key is: name, date, federation, meet country, meet name, event,
+equipment and division. Of 4,100,791 rows, 25,389 (0.6%) share their key with another row.
+
+`mart_release_comparison` first matches identical results under the same key. What is left under a key is
+paired up as "changed", and the rest is "added" or "removed".
+
+Where it can fail:
+
+- A corrected name, meet name, date, division or equipment looks like one removed and one added result.
+  This also happens when a lifter gets a number, such as "#1", because of a namesake.
+- Under a shared key, a removed result and an unrelated new one would be counted as one change.
+- Two revisions released on the same date are sorted by their hash and not by time.
+- Meet town and state are not part of the key. They did not make any more rows unique.
+
+Age, country, state and points are ignored. They describe the lifter or are derived, so one fix can touch
+many old rows.
+
+Only one real release was available when this was built. The comparison is tested with invented lifters in
+`tests/test_pipeline.py`, and the page says that there is nothing to compare yet.
+
+## 6. Keyed hashes instead of names between releases
+
+GitHub's servers start empty every week, so something from the last release has to be stored, and
+artifacts of a public repository can be downloaded. The stored file has two HMAC-SHA256 values per
+result, cut to 64 bits, and nothing else. The key is a repository secret.
+
+*Rejected:* a plain hash (names are public, so anyone can hash all of them and compare), storing the last
+release itself (it has names), and GitHub's cache (entries are removed after 7 days without use, which is
+too close to a weekly schedule).
+
+If the key is lost or changed, the comparison has to start again. `fingerprint.py` stops with a clear
+message instead of reporting 4 million changes.
+
+## 7. The last good version is protected in three places
+
+1. `ingest.py` replaces the current file only after the zip, columns, types, dates and row count passed.
+2. `export.py` replaces the page data only when a full `dbt build` had no failed or skipped step.
+3. The workflow publishes only when the whole build job passed.
+
+`release_log.csv` lists only releases that got through. New releases are compared with its last line: they
+may not be older or lose more than 1% of the rows.
+
+## 8. Evidence: the older npm version
+
+Evidence now has two products. The new command-line version needs a running server, and its documentation
+has no static export. GitHub Pages can only serve files. The older npm version (`@evidence-dev/evidence`
+40.1.8, MIT licence, last published in February 2026) builds a static site, so it is used here with fixed
+versions.
+
+- Its `build:strict` command prints query errors but still reports success. `site/build-checked.mjs`
+  turns them into a failed build.
+- `npm audit` lists known problems in its dependencies (39 in December 2026). They matter for the build
+  machine and not for visitors, because the result is static files. The site takes no input and has no
+  secrets.
+- If it stops working, the page can be rebuilt with another tool, because it reads only seven small Parquet
+  files.
+
+*Rejected:* the new Evidence version (needs a server), and writing the page by hand (more code to
+maintain, and the filters would have to be built from scratch).
+
+## 9. Versions
+
+dbt Core 1.12.8, dbt-duckdb 1.12.0 and DuckDB 2.0.1 on Python 3.12. The dbt-duckdb 1.12.0 package itself
+names DuckDB 2.0.1 in one of its extras, and the full build passed with it. dbt v2 is not used.
+
+Evidence brings its own older DuckDB. That is fine, because the two sides only share Parquet files and
+never a DuckDB database file.
+
+## 10. Keeping the schedule alive
+
+GitHub turns off schedules in public repositories after 60 days without activity. After each new release
+the workflow commits one line to `release_log.csv`. That is useful as a history and counts as activity.
+
+*Rejected:* empty commits, or calling the GitHub API to switch the workflow on again. Both exist only to
+get around the rule.
+
+If OpenPowerlifting stops publishing, there are no commits. The alert about a missing release comes long
+before the 60 days are over.

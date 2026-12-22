@@ -1,0 +1,72 @@
+# Powerlifting rules used in this project
+
+Each rule says what the code does and why. Rules marked **CONFIRM** are defaults that a coach should check,
+because another choice is also reasonable. They are the coach's decision and not a fact from the data.
+
+Sources: the [OpenPowerlifting column descriptions](https://openpowerlifting.gitlab.io/opl-csv/bulk-csv-docs.html)
+and the [IPF Technical Rules Book, version of 1 March 2026](https://www.irishpowerliftingfederation.com/wp-content/uploads/2026/03/2026-IPF-Technical-Rulebook-effective-01-March-2026-v3.pdf).
+Other federations have their own rules, so the IPF book explains the data but does not cover all of it.
+
+## Facts from the sources
+
+| Fact | Source |
+|---|---|
+| A negative attempt is a missed lift. The number is the weight on the bar. | OpenPowerlifting |
+| Not every federation reports attempts. Some publish only the best lift. | OpenPowerlifting |
+| A fourth attempt is for a record and never counts toward the total. | OpenPowerlifting |
+| Equipment is the category entered, not what the lifter wore. | OpenPowerlifting |
+| `DQ` is any disqualification, `DD` is a failed drug test, `NS` is a no-show, `G` is a guest lifter. | OpenPowerlifting |
+| An empty `Sanctioned` value means "Yes". | OpenPowerlifting |
+| Attempts go up by at least 2.5 kg, except for records. | IPF, Order of competition, 4 |
+| With no weight submitted in time, a made lift goes up by 2.5 kg and a missed lift is repeated. | IPF, Order of competition, (j) |
+| Three misses in one lift remove the lifter from the total, but they may still do the other lifts. | IPF, Order of competition, 6 |
+| A bodyweight of exactly 52.0 kg is in the 52 kg class, 52.01 kg is in the next one. | IPF, 1.2 |
+
+## What counts as a usable third attempt
+
+A lift is used when the second and third attempts are both known. It is left out for these reasons, checked in
+this order in `transform/models/intermediate/int_attempt_checks.sql`:
+
+1. **No attempts reported.** Only the best lift is known, so there is no jump to measure.
+2. **Second or third attempt missing.** This includes lifters who passed the third attempt. The file cannot tell
+   a pass from a missing number.
+3. **Doping disqualification (`DD`).** The result was cancelled. **CONFIRM 1**
+4. **Unsanctioned meet.** OpenPowerlifting does not use these for rankings or records either. **CONFIRM 2**
+5. **Same lifts listed twice.** Usually a lifter who entered two divisions. The lifts happened once.
+6. **Third lighter than second.** Not allowed in competition, so this is a data error (16 lifts).
+7. **No increase after a made second.** Also not allowed, so a data error (6 lifts).
+
+**Other disqualified lifters (`DQ`) stay in.** Most of them missed all attempts at one lift. Without them the
+success rates would look too good, above all after a missed second. **CONFIRM 3**
+
+**Guest lifters (`G`) stay in.** Their lifts are judged like all others.
+
+## Jump size
+
+- Jump = weight of the third attempt minus weight of the second, both without the sign.
+- After a missed second, the jump is measured from the weight that was missed. Zero means a repeat.
+- Jumps are in kilograms and not in percent of the second attempt. **CONFIRM 4**
+- Jump sizes include their upper limit: exactly 5 kg is in ">2.5 to 5 kg". The limits are in
+  `transform/seeds/jump_bins.csv`. **CONFIRM 5**
+- After a made second there are six sizes. After a missed second there are three, because few lifters add
+  weight after a miss.
+- A jump of 2.5 kg can also mean that nobody submitted a weight in time. The data cannot show this.
+
+## Filters
+
+- **Weight class:** the IPF classes, worked out from bodyweight for every federation and year. Federations use
+  many class systems (for example 82.5 and 83 kg), and separate groups for each would be too small. The junior
+  classes (53 kg men, 43 kg women) are part of the lightest class. **CONFIRM 6**
+- **Equipment:** Raw, Wraps, Single-ply and Multi-ply. Unlimited and Straps are too rare for their own filter
+  (together 12,319 usable lifts) and count only under "All".
+- **Wraps on bench and deadlift:** knee wraps should not matter for these lifts, but the category is kept as
+  reported and not joined with Raw. **CONFIRM 7**
+- **Sex:** M and F. The Mx category is too small for a filter and counts only under "All".
+- **All events together:** a bench press in a bench-only meet counts like one in a full meet, although the lifter
+  has not squatted before it. **CONFIRM 8**
+
+## What must never be claimed
+
+The success rate of a jump size is not the effect of that jump size. Lifters choose the jump after the second
+attempt, when they know how hard it was. An easy second leads to a big jump and also to a better chance on the
+third. The data has no measure of how hard the second attempt was, so the two cannot be separated.

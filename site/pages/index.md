@@ -158,7 +158,7 @@ may have missed the second on a technical fault and not on strength.
 - **Not every meet is here.** Many federations publish only the best lift. The
   [data quality page](data-quality) shows which ones report attempts.
 - **The interval covers chance only.** It treats every attempt as independent, but the same lifters
-  appear many times. The real uncertainty is somewhat larger.
+  appear many times. In two groups we checked, the real uncertainty was 2% and 10% larger.
 - **Small groups are hidden.** A jump size needs at least 200 third attempts to be shown.
 - **Skipped third attempts are not counted.** Lifters who pass their last attempt are not in the rate.
 

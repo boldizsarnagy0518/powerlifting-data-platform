@@ -1,0 +1,118 @@
+# Third Attempts: how big a jump pays off?
+
+A small data platform that follows the weekly releases of public [OpenPowerlifting](https://www.openpowerlifting.org)
+results. It shows how often third attempts succeed at different jump sizes, for each lift, sex, weight class and
+equipment type.
+
+> The numbers describe what happened. They do **not** show that a jump size causes success. Lifters choose the jump
+> after they feel how the second attempt moved.
+
+## What it shows
+
+From the release of 19 December 2026: 4,100,791 results, with 4,286,727 usable third attempts. Success rate of the
+third attempt after a **made** second attempt, everybody together:
+
+| Weight added | Squat | Bench press | Deadlift |
+|---|---|---|---|
+| up to 2.5 kg | 61.4% | 50.2% | 58.4% |
+| >2.5 to 5 kg | 65.6% | 50.3% | 63.4% |
+| >5 to 7.5 kg | 69.3% | 48.7% | 66.5% |
+| >7.5 to 10 kg | 67.5% | 45.1% | 64.5% |
+| >10 to 15 kg | 66.1% | 38.6% | 61.6% |
+| over 15 kg | 57.9% | 28.9% | 50.9% |
+
+The page adds the filters, the results after a missed second attempt, sample sizes, 95% intervals, a data quality view
+and the changes between releases.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[OpenPowerlifting zip] --> B[ingest.py<br>checks, SHA-256, Parquet]
+    B --> C[fingerprint.py<br>keyed hashes, no names]
+    B --> D[dbt + DuckDB<br>staging, intermediate, marts, tests]
+    C --> D
+    D --> E[export.py<br>only if all tests passed]
+    E --> F[Evidence<br>static page]
+```
+
+| Folder | Content |
+|---|---|
+| `pipeline/` | Python steps: download and validate, fingerprint, export |
+| `transform/` | dbt project: models, tests, unit tests, seeds |
+| `checks/` | Independent recalculation with Polars, and a trace of 10 random results |
+| `site/` | Evidence pages |
+| `tests/` | pytest, with invented data only |
+| `.github/workflows/` | Tests on every push, and the weekly release |
+
+A new release is published only when every check passes. Otherwise the last good page stays online and an issue is
+opened. More detail: [design decisions](docs/DECISIONS.md) and [powerlifting rules](docs/DOMAIN_RULES.md).
+
+## Run it locally
+
+You need [uv](https://docs.astral.sh/uv/), Node.js 20, 22 or 24 and about 3 GB of free disk space. The commands are for
+PowerShell.
+
+```powershell
+uv sync
+Copy-Item .env.example .env
+uv run python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Paste the printed key after `FINGERPRINT_KEY=` in `.env`. Then run the pipeline:
+
+```powershell
+uv run python -m pipeline.ingest
+uv run --env-file .env python -m pipeline.fingerprint
+uv run dbt build --project-dir transform --profiles-dir transform
+uv run python -m pipeline.export
+```
+
+Open the page:
+
+```powershell
+cd site
+npm ci
+$env:SEND_ANONYMOUS_USAGE_STATS = "no"
+npm run sources
+npm run dev
+```
+
+It opens at <http://localhost:3000/powerlifting-data-platform>. Run the checks from the project folder:
+
+```powershell
+uv run pytest
+uv run ruff check .
+uv run python -m checks.independent_check
+uv run python -m checks.trace_results
+```
+
+## Limits
+
+- About half of all recorded lifts have no attempts, because many federations publish only the best lift.
+- The data does not say how hard the second attempt was. That is the main reason why the rates are not advice.
+- Weight classes are worked out from bodyweight, so they can differ from the class a lifter entered.
+- The intervals treat attempts as independent, although many lifters appear more than once.
+- The release comparison has no stable ID to work with. A corrected name counts as one removed and one added result.
+- The page uses the older npm version of Evidence, because the new one cannot build a static site.
+
+## Weekly workflow
+
+`weekly.yml` needs a repository secret called `FINGERPRINT_KEY` and GitHub Pages set to "GitHub Actions". It opens an
+issue when a step fails or when no new release has appeared for more than 7 days. GitHub turns off schedules after 60
+days without activity. The weekly commit to `release_log.csv` prevents that. If the schedule was turned off anyway, open
+the Actions tab, choose "Weekly release" and select "Enable workflow".
+
+## How this project was built
+
+AI coding agents wrote most of the implementation, under my direction. I set the question, the requirements and the
+checks the result had to pass. The powerlifting defaults marked CONFIRM in the rules are mine to review as a coach.
+
+## Data and privacy
+
+This page uses data from the OpenPowerlifting project, <https://www.openpowerlifting.org>. You may download a copy of the
+data at <https://gitlab.com/openpowerlifting/opl-data>. The data is in the public domain. This project is independent
+and is not run by OpenPowerlifting.
+
+The published page and files contain no lifter names. The file kept between two releases contains only keyed hashes, and
+the key is never committed.
