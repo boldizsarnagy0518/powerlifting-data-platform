@@ -45,7 +45,8 @@
 			data: rows.map((row) => row.jump_bin),
 			axisTick: { show: false },
 			axisLine: { lineStyle: { color: GRID } },
-			axisLabel: { color: TEXT, interval: 0, width: 56, overflow: 'break' }
+			// Six labels must fit side by side on a phone; three have more room.
+			axisLabel: { color: TEXT, interval: 0, fontSize: 11, width: rows.length > 3 ? 40 : 90, overflow: 'break' }
 		},
 		yAxis: {
 			type: 'value',

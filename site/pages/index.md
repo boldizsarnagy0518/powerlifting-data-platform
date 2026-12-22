@@ -97,7 +97,9 @@ Choose men or women to filter by weight class.
 {/if}
 
 ```sql selected
-select *
+select
+    *,
+    printf('%.1f–%.1f%%', ci_low * 100, ci_high * 100) as interval_95
 from opl.third_attempt_success
 where lift = '${inputs.lift}'
     and sex = '${inputs.sex}'
@@ -124,12 +126,11 @@ Share of third attempts that were good lifts, by weight added. The vertical line
 
 <RateChart data={after_made} />
 
-<DataTable data={after_made} rows=all sortable=false downloadable=false>
+<DataTable data={after_made} rows=all sortable=false downloadable=false compact=true>
     <Column id=jump_bin title="Weight added" />
-    <Column id=attempts title="Third attempts" fmt=num0 />
-    <Column id=success_rate title="Good lifts" fmt=pct1 />
-    <Column id=ci_low title="95% from" fmt=pct1 />
-    <Column id=ci_high title="95% to" fmt=pct1 />
+    <Column id=attempts title="Attempts" fmt=num0 />
+    <Column id=success_rate title="Good" fmt=pct1 />
+    <Column id=interval_95 title="95% interval" align=right />
 </DataTable>
 
 ## After a missed second attempt
@@ -139,12 +140,11 @@ may have missed the second on a technical fault and not on strength.
 
 <RateChart data={after_missed} />
 
-<DataTable data={after_missed} rows=all sortable=false downloadable=false>
+<DataTable data={after_missed} rows=all sortable=false downloadable=false compact=true>
     <Column id=jump_bin title="Weight added" />
-    <Column id=attempts title="Third attempts" fmt=num0 />
-    <Column id=success_rate title="Good lifts" fmt=pct1 />
-    <Column id=ci_low title="95% from" fmt=pct1 />
-    <Column id=ci_high title="95% to" fmt=pct1 />
+    <Column id=attempts title="Attempts" fmt=num0 />
+    <Column id=success_rate title="Good" fmt=pct1 />
+    <Column id=interval_95 title="95% interval" align=right />
 </DataTable>
 
 ## What these numbers cannot tell you
