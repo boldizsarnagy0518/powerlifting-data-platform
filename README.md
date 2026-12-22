@@ -106,7 +106,8 @@ the Actions tab, choose "Weekly release" and select "Enable workflow".
 ## How this project was built
 
 AI coding agents wrote most of the implementation, under my direction. I set the question, the requirements and the
-checks the result had to pass. The powerlifting defaults marked CONFIRM in the rules are mine to review as a coach.
+checks the result had to pass. The agents proposed the powerlifting defaults in the
+rules, and I accepted them as a coach.
 
 ## Data and privacy
 
