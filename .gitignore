@@ -1,0 +1,31 @@
+# Data: never commit raw files, Parquet or DuckDB files
+/data/
+*.zip
+*.parquet
+*.duckdb
+*.duckdb.wal
+
+# Secrets
+.env
+
+# Private notes
+/docs/private/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# dbt
+/transform/target/
+/transform/logs/
+/transform/dbt_packages/
+/transform/.user.yml
+/logs/
+
+# Evidence site
+/site/node_modules/
+/site/.evidence/
+/site/build/
+/site/sources/opl/*.parquet
