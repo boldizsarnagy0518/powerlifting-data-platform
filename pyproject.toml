@@ -14,6 +14,7 @@ dependencies = [
 dev = [
     "polars>=1.30",
     "pytest>=8.4",
+    "pytest-xdist>=3.8",
     "ruff>=0.14",
 ]
 
@@ -23,6 +24,7 @@ package = false
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+addopts = "-n 2"  # the two slow end-to-end tests run side by side
 
 [tool.ruff]
 line-length = 100

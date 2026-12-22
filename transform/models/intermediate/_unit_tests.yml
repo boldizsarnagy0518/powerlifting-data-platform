@@ -1,0 +1,94 @@
+version: 2
+
+# Unit tests run a model on a few hand-written rows instead of the real data.
+# dbt runs them right before it builds the model. All rows here are invented.
+
+unit_tests:
+  - name: attempts_get_the_right_exclusion_reason
+    description: >
+      Missed lifts, missing attempts, fourth attempts, duplicate rows and third attempts that are
+      lighter than the second.
+    model: int_attempt_checks
+    given:
+      - input: ref('int_lift_results')
+        format: sql
+        rows: |
+          select
+              result_id, 'squat' as lift, lifter_name, 'M' as sex, 80 as bodyweight_kg,
+              'TestFed' as federation, date '2024-01-01' as meet_date, 'Hungary' as meet_country,
+              null as meet_state, null as meet_town, 'Test Meet' as meet_name, is_sanctioned,
+              'Raw' as equipment, place, attempt_1_kg, attempt_2_kg, attempt_3_kg, attempt_4_kg,
+              best_kg
+          from (values
+              (1, 'Lifter A', true, '1', 100, 110, 120, null, 120),
+              -- missed lifts: the usual repeat, and a bomb-out with three misses
+              (2, 'Lifter B', true, '2', 100, -110, 110, null, 110),
+              (3, 'Lifter C', true, 'DQ', -100, -100, -100, null, null),
+              -- missing attempts
+              (4, 'Lifter D', true, '3', null, null, null, null, 150),
+              (5, 'Lifter E', true, '4', 100, 110, null, null, 110),
+              (6, 'Lifter F', true, '5', 100, null, 120, null, 120),
+              -- a fourth attempt never replaces the third
+              (7, 'Lifter G', true, '6', 100, 110, 115, 200, 115),
+              (8, 'Lifter H', true, '7', 100, 110, null, 200, 110),
+              -- the same lifts listed for a second division
+              (9, 'Lifter A', true, '1', 100, 110, 120, null, 120),
+              -- the bar never gets lighter, and must get heavier after a good lift
+              (10, 'Lifter I', true, '8', 100, 110, 105, null, 110),
+              (11, 'Lifter J', true, '9', 100, 110, -110, null, 110),
+              -- results that are not counted
+              (12, 'Lifter K', true, 'DD', 100, 110, 120, null, 120),
+              (13, 'Lifter L', false, '1', 100, 110, 120, null, 120)
+          ) as rows (
+              result_id, lifter_name, is_sanctioned, place, attempt_1_kg, attempt_2_kg,
+              attempt_3_kg, attempt_4_kg, best_kg
+          )
+    expect:
+      rows:
+        - {result_id: 1, exclusion_reason: null}
+        - {result_id: 2, exclusion_reason: null}
+        - {result_id: 3, exclusion_reason: null}
+        - {result_id: 4, exclusion_reason: attempts not reported}
+        - {result_id: 5, exclusion_reason: second or third attempt missing}
+        - {result_id: 6, exclusion_reason: second or third attempt missing}
+        - {result_id: 7, exclusion_reason: null}
+        - {result_id: 8, exclusion_reason: second or third attempt missing}
+        - {result_id: 9, exclusion_reason: same lifts listed twice}
+        - {result_id: 10, exclusion_reason: third lighter than second}
+        - {result_id: 11, exclusion_reason: no increase after a made second}
+        - {result_id: 12, exclusion_reason: doping disqualification}
+        - {result_id: 13, exclusion_reason: unsanctioned meet}
+
+  - name: jumps_and_groups_are_worked_out_correctly
+    description: Jump size, jump bin, weight class limits and success for made and missed lifts.
+    model: int_third_attempts
+    given:
+      # The seeds are not listed with rows, so dbt uses the real CSV files.
+      - input: ref('weight_classes')
+      - input: ref('jump_bins')
+      - input: ref('int_attempt_checks')
+        format: sql
+        rows: |
+          select *, 'bench' as lift
+          from (values
+              -- exactly on a limit belongs to the lower group
+              (1, 'M', 83.0, 'Raw', 100.0, 105.0, null),
+              (2, 'M', 83.1, 'Raw', 100.0, -105.5, null),
+              -- after a miss the jump is measured from the missed weight
+              (3, 'F', 84.1, 'Wraps', -60.0, 60.0, null),
+              (4, 'F', 47.0, 'Raw', -60.0, -62.5, null),
+              -- no bodyweight, and equipment that is too rare for the filter
+              (5, 'M', null, 'Unlimited', 100.0, 120.0, null),
+              -- excluded rows must not come through
+              (6, 'M', 83.0, 'Raw', 100.0, 105.0, 'unsanctioned meet')
+          ) as rows (
+              result_id, sex, bodyweight_kg, equipment, attempt_2_kg, attempt_3_kg,
+              exclusion_reason
+          )
+    expect:
+      rows:
+        - {result_id: 1, weight_class: "83", equipment: Raw, second_attempt: made, jump_kg: 5, jump_bin: ">2.5 to 5 kg", is_success: true}
+        - {result_id: 2, weight_class: "93", equipment: Raw, second_attempt: made, jump_kg: 5.5, jump_bin: ">5 to 7.5 kg", is_success: false}
+        - {result_id: 3, weight_class: "84+", equipment: Wraps, second_attempt: missed, jump_kg: 0, jump_bin: same weight, is_success: true}
+        - {result_id: 4, weight_class: "47", equipment: Raw, second_attempt: missed, jump_kg: 2.5, jump_bin: up to 5 kg more, is_success: false}
+        - {result_id: 5, weight_class: Unknown, equipment: Other, second_attempt: made, jump_kg: 20, jump_bin: over 15 kg, is_success: true}

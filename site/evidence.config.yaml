@@ -1,0 +1,19 @@
+# GitHub Pages serves this site under /<repository name>.
+deployment:
+  basePath: /powerlifting-data-platform
+
+appearance:
+  default: light
+  switcher: false
+
+theme:
+  colors:
+    primary:
+      light: "#2370cd"
+      dark: "#338ced"
+
+plugins:
+  components:
+    "@evidence-dev/core-components": {}
+  datasources:
+    "@evidence-dev/duckdb": {}

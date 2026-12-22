@@ -16,6 +16,7 @@ WAREHOUSE_FILE = DATA_DIR / "warehouse.duckdb"
 
 # Public outputs. These contain no lifter names.
 RELEASE_LOG = Path(os.environ.get("OPL_RELEASE_LOG", "release_log.csv"))
-SITE_DATA_DIR = Path(os.environ.get("OPL_SITE_DATA_DIR", "site/sources/opl"))
+SITE_DATA_DIR = Path(os.environ.get("OPL_SITE_DATA_DIR", "site/data"))
 
-DBT_DIR = Path("transform")
+# Written by dbt after every command.
+DBT_RESULTS_FILE = Path("transform/target/run_results.json")

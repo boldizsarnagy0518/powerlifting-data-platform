@@ -28,4 +28,5 @@ __pycache__/
 /site/node_modules/
 /site/.evidence/
 /site/build/
-/site/sources/opl/*.parquet
+/site/data/
+/.claude/
