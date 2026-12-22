@@ -1,0 +1,23 @@
+version: 2
+
+seeds:
+  - name: weight_classes
+    description: >
+      The IPF weight classes, used to put lifters from every federation on one scale.
+      A lifter belongs to a class when over_kg < bodyweight <= up_to_kg.
+    columns:
+      - name: sex
+        data_tests: [not_null]
+      - name: weight_class
+        data_tests: [not_null, unique]
+  - name: jump_bins
+    description: >
+      Jump sizes from the second to the third attempt, separate for made and missed second
+      attempts. A jump belongs to a bin when over_kg < jump <= up_to_kg.
+    columns:
+      - name: second_attempt
+        data_tests:
+          - accepted_values:
+              arguments: {values: [made, missed]}
+      - name: jump_bin
+        data_tests: [not_null, unique]

@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: int_lift_results
+    description: One row per result and lift. Lifts without any recorded weight are left out.
+    data_tests:
+      - is_true:
+          name: best_is_the_heaviest_made_attempt
+          arguments:
+            condition: >
+              attempt_1_kg is null or attempt_2_kg is null or attempt_3_kg is null
+              or best_kg is null or best_kg < 0
+              or best_kg = greatest(attempt_1_kg, attempt_2_kg, attempt_3_kg)
+    columns:
+      - name: lift
+        data_tests:
+          - accepted_values:
+              arguments: {values: [squat, bench, deadlift]}
+      - name: attempt_4_kg
+        description: >
+          Extra attempt for a record. It never counts toward the total and is not used in the
+          analysis. It is kept so that the tests can prove that.
+
+  - name: int_attempt_checks
+    description: int_lift_results plus the reason why a row is not a usable attempt pair.
+    columns:
+      - name: exclusion_reason
+        description: Empty for usable rows. Rules are explained in docs/DOMAIN_RULES.md.
+
+  - name: int_third_attempts
+    description: >
+      One row per usable second-to-third attempt pair. A pair is usable when both attempts are
+      known, the bar did not get lighter, and the lifts were not listed before.
+    data_tests:
+      - is_true:
+          name: jump_is_positive_after_a_made_second
+          arguments:
+            condition: "jump_kg > 0 or (second_attempt = 'missed' and jump_kg = 0)"
+      - is_true:
+          name: one_row_per_result_and_lift
+          arguments:
+            condition: >
+              (select count(*) = count(distinct (result_id, lift))
+              from {{ ref('int_third_attempts') }})
+          config:
+            limit: 1
+    columns:
+      - name: second_attempt
+        description: made or missed.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [made, missed]}
+      - name: jump_kg
+        description: Third attempt minus second attempt in kg, ignoring the signs for missed lifts.
+      - name: jump_bin
+        description: Jump size group from the seed jump_bins.
+        data_tests: [not_null]
+      - name: is_success
+        description: True when the third attempt was a good lift.
+        data_tests: [not_null]
+
+  - name: int_third_attempt_groups
+    description: >
+      Attempts and successes per lift, second attempt, jump size and filter combination, including
+      groups that are too small to publish.
+
+  - name: int_release_matches
+    description: How often each result key and content appears in the last two releases.

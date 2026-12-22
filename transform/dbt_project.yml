@@ -1,0 +1,27 @@
+name: third_attempts
+version: "1.0.0"
+config-version: 2
+profile: third_attempts
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # Groups with fewer third attempts than this are not published.
+  min_group_size: 200
+
+models:
+  third_attempts:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
+
+seeds:
+  third_attempts:
+    weight_classes:
+      +column_types: {weight_class: varchar, over_kg: "decimal(7,2)", up_to_kg: "decimal(7,2)"}
+    jump_bins:
+      +column_types: {over_kg: "decimal(7,2)", up_to_kg: "decimal(7,2)"}

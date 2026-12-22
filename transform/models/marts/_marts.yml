@@ -1,0 +1,78 @@
+version: 2
+
+models:
+  - name: mart_third_attempt_success
+    description: >
+      Third-attempt success rate by jump size, for every filter combination on the page. "All" means
+      no filter. Groups below min_group_size are not in this table. The rates describe what
+      happened, they do not show that a jump size causes success.
+    data_tests:
+      - is_true:
+          name: interval_contains_the_rate
+          arguments:
+            condition: "0 <= ci_low and ci_low <= success_rate and success_rate <= ci_high and ci_high <= 1"
+      - is_true:
+          name: small_groups_are_hidden
+          arguments:
+            condition: "attempts >= {{ var('min_group_size') }}"
+    columns:
+      - name: group_id
+        description: All group columns joined into one text.
+        data_tests: [not_null, unique]
+      - name: weight_class
+        description: IPF weight class, worked out from bodyweight and not from the entered class.
+      - name: attempts
+        description: Number of third attempts in the group (sample size).
+      - name: success_rate
+        description: Share of third attempts that were good lifts.
+      - name: ci_low
+        description: Lower end of the 95% Wilson interval.
+      - name: ci_high
+        description: Upper end of the 95% Wilson interval.
+
+  - name: mart_group_sizes
+    description: How many of the most detailed groups are large enough to be shown.
+    columns:
+      - name: second_attempt
+        data_tests: [not_null, unique]
+
+  - name: mart_exclusions
+    description: Usable lifts and the reasons for leaving lifts out, per lift.
+    columns:
+      - name: status
+        data_tests: [not_null]
+
+  - name: mart_attempt_coverage
+    description: Share of lifts with reported attempts, per federation and year.
+    data_tests:
+      - is_true:
+          name: coverage_is_a_share
+          arguments:
+            condition: "coverage between 0 and 1"
+    columns:
+      - name: coverage_id
+        data_tests: [not_null, unique]
+
+  - name: mart_missing_values
+    description: Share of raw rows where an optional column is empty.
+    columns:
+      - name: column_name
+        data_tests: [not_null, unique]
+
+  - name: mart_release_comparison
+    description: >
+      One row with the current release and the number of results added, changed and removed since the
+      previous release. The counts are empty when there is no previous release.
+    data_tests:
+      - is_true:
+          name: counts_add_up
+          arguments:
+            condition: >
+              previous_release_id is null
+              or (
+                  unchanged + changed + added = row_count
+                  and unchanged + changed + removed = previous_results
+              )
+    columns:
+      - name: release_id
+        data_tests: [not_null, unique]

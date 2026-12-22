@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: stg_opl__results
+    description: >
+      One row per line of the raw OpenPowerlifting CSV, with clear column names. Contains lifter
+      names, so it must never be exported.
+    data_tests:
+      - is_true:
+          name: positive_place_or_known_code
+          arguments:
+            condition: "try_cast(place as integer) > 0 or place in ('G', 'DQ', 'DD', 'NS')"
+    columns:
+      - name: result_id
+        description: Row number in the raw CSV. Data line 1 is the first line after the header.
+        data_tests: [not_null, unique]
+      - name: sex
+        description: M, F or Mx (a gender-neutral category).
+        data_tests:
+          - accepted_values:
+              arguments: {values: [M, F, Mx]}
+      - name: event
+        description: The lifts in the event. S is squat, B is bench press, D is deadlift.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [SBD, BD, SD, SB, S, B, D]}
+      - name: equipment
+        description: The equipment category the lifter entered, not what was worn.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [Raw, Wraps, Single-ply, Multi-ply, Unlimited, Straps]}
+      - name: lifter_name
+        data_tests: [not_null]
+      - name: federation
+        data_tests: [not_null]
+      - name: meet_date
+        data_tests: [not_null]
+
+  - name: stg_opl__release
+    description: One row that describes the release loaded now.
+    columns:
+      - name: release_id
+        description: Release date and revision, taken from the name of the CSV inside the zip.
+        data_tests: [not_null, unique]
+
+  - name: stg_opl__fingerprints
+    description: One row per result in the last two releases, with keyed hashes and no names.
+    columns:
+      - name: release_id
+        data_tests: [not_null]
+      - name: result_key
+        description: Keyed hash of lifter, meet, event, equipment and division.
+        data_tests: [not_null]
+      - name: content_hash
+        description: Keyed hash of bodyweight, attempts, total, place and similar columns.
+        data_tests: [not_null]

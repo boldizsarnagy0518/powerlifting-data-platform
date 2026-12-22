@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: opl
+    description: Files written by the Python steps in pipeline/. They exist only on the local disk.
+    tables:
+      - name: results
+        description: The full OpenPowerlifting CSV as Parquet, one row per line of the CSV.
+        config:
+          external_location: "read_parquet('{{ env_var('OPL_DATA_DIR', 'data') }}/current/results.parquet')"
+      - name: release
+        description: The manifest of the current release (id, date, revision, size, SHA-256).
+        config:
+          external_location: "read_json('{{ env_var('OPL_DATA_DIR', 'data') }}/current/manifest.json')"
+      - name: fingerprints
+        description: >
+          Keyed hashes of the results in the last two releases. No names, see
+          pipeline/fingerprint.py.
+        config:
+          external_location: "read_parquet('{{ env_var('OPL_DATA_DIR', 'data') }}/fingerprints/*.parquet')"

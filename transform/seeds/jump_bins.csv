@@ -1,0 +1,10 @@
+second_attempt,jump_bin,bin_order,over_kg,up_to_kg
+made,up to 2.5 kg,1,0,2.5
+made,>2.5 to 5 kg,2,2.5,5
+made,>5 to 7.5 kg,3,5,7.5
+made,>7.5 to 10 kg,4,7.5,10
+made,>10 to 15 kg,5,10,15
+made,over 15 kg,6,15,9999
+missed,same weight,1,-1,0
+missed,up to 5 kg more,2,0,5
+missed,over 5 kg more,3,5,9999
