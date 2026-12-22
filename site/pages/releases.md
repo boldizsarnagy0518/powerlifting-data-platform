@@ -8,10 +8,8 @@ sidebar_position: 3
 select * from opl.release_comparison
 ```
 
-OpenPowerlifting publishes a new file every week. The current one is from
-<Value data={comparison} column=release_date fmt="mmmm d, yyyy"/>, revision
-<Value data={comparison} column=revision/>, with <Value data={comparison} column=row_count fmt=num0/>
-results.
+OpenPowerlifting publishes a new file every week. This site uses the <Value data={comparison} column=release_date fmt="mmmm d, yyyy"/>
+release. It has revision <Value data={comparison} column=revision/> and <Value data={comparison} column=row_count fmt=num0/> results.
 
 {#if comparison[0].previous_release_id}
 
@@ -46,7 +44,7 @@ The file has no stable ID for a result. We match on lifter, meet date, federatio
 event, equipment and division together. That has limits:
 
 - If a name, a meet or a division is corrected, the result counts as one removed and one added.
-- <Value data={comparison} column=results_sharing_a_key fmt=num0/> results share their key with another
-  result. Their totals are right, but a change may be paired with the wrong one of them.
+- Some results share their key with another result: <Value data={comparison} column=results_sharing_a_key fmt=num0/> in
+  this release. Their totals are right, but a change may be paired with the wrong one of them.
 - "Changed" means the result itself: bodyweight, class, attempts, total or place. Changes to age,
   country or points are ignored.

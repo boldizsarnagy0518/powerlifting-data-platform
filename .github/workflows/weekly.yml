@@ -1,0 +1,180 @@
+# Downloads the newest OpenPowerlifting release, checks it and publishes the page.
+#
+# Nothing is published unless every step of the build job passed, so a bad release leaves the
+# last good page online.
+name: Weekly release
+
+on:
+  schedule:
+    # Sunday morning. New files have appeared early on Saturday (UTC).
+    - cron: "17 6 * * 0"
+  workflow_dispatch:
+    inputs:
+      new_baseline:
+        description: Start the release comparison again (needed after FINGERPRINT_KEY was changed)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-release
+  cancel-in-progress: false
+
+env:
+  DO_NOT_TRACK: "1"
+  SEND_ANONYMOUS_USAGE_STATS: "no"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read # to download the fingerprints of the last run
+    outputs:
+      release_age_days: ${{ steps.release.outputs.age_days }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+
+      - name: Test the code
+        run: uv run pytest
+
+      - name: Get the fingerprints of the last published release
+        if: ${{ !inputs.new_baseline }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --workflow weekly.yml --status success --limit 1 \
+            --json databaseId --jq '.[0].databaseId // empty')
+          if [ -z "$run_id" ]; then
+            echo "No earlier successful run. This release becomes the baseline."
+          elif ! gh run download "$run_id" --name fingerprints --dir data/fingerprints; then
+            echo "::warning::The last fingerprints are gone (they are kept for 90 days). This release becomes the new baseline."
+          fi
+
+      - name: Download and validate
+        run: uv run python -m pipeline.ingest
+
+      - name: Check the age of the release
+        id: release
+        run: |
+          release_date=$(jq -r .release_date data/current/manifest.json)
+          age_days=$(( ($(date +%s) - $(date -d "$release_date" +%s)) / 86400 ))
+          echo "The release is $age_days days old."
+          echo "age_days=$age_days" >> "$GITHUB_OUTPUT"
+
+      - name: Write fingerprints
+        env:
+          FINGERPRINT_KEY: ${{ secrets.FINGERPRINT_KEY }}
+        run: uv run python -m pipeline.fingerprint
+
+      - name: Build and test the models
+        run: uv run dbt build --project-dir transform --profiles-dir transform
+
+      - name: Compare with an independent calculation
+        run: uv run python -m checks.independent_check
+
+      - name: Write the public tables
+        run: uv run python -m pipeline.export
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Build the page
+        working-directory: site
+        run: |
+          npm ci
+          npm run sources
+          npm run build
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/build
+
+      # Keyed hashes only, no names. See pipeline/fingerprint.py.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fingerprints
+          path: data/fingerprints
+          retention-days: 90
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-log
+          path: release_log.csv
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  # Adds the release to release_log.csv. The weekly commit is also what keeps this schedule
+  # alive: GitHub turns schedules off after 60 days without activity in a public repository.
+  record:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Commit the release log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm release_log.csv
+          gh run download "$GITHUB_RUN_ID" --name release-log
+          if git diff --quiet; then
+            echo "This release was already in the log."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Record release $(tail -n 1 release_log.csv | cut -d, -f1)"
+          git push
+
+  # Opens an issue when anything went wrong, or when the newest release is more than 7 days old.
+  # On a Sunday a normal release is one or two days old, so 8 days means that one is missing.
+  # GitHub sends an e-mail about new issues to people who watch the repository.
+  alert:
+    needs: [build, publish, record]
+    if: ${{ always() && (needs.record.result != 'success' || needs.build.outputs.release_age_days > 7) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue, or comment on the open one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          AGE: ${{ needs.build.outputs.release_age_days }}
+          RESULTS: "build ${{ needs.build.result }}, publish ${{ needs.publish.result }}, record ${{ needs.record.result }}"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Weekly release needs attention"
+          body="Jobs: $RESULTS. Age of the release: ${AGE:-unknown} days (more than 7 means that a weekly release is late or missing). If a job failed before publishing, the page still shows the last good release. $RUN_URL"
+          number=$(gh issue list --state open --search "in:title \"$title\"" \
+            --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

@@ -38,20 +38,20 @@ select
 from opl.group_sizes
 ```
 
-At the most detailed filter level, <Value data={group_sizes} column=shown_groups fmt=num0/> of
-<Value data={group_sizes} column=all_groups fmt=num0/> groups have at least 200 third attempts and are
-shown. They hold <Value data={group_sizes} column=shown_share fmt=pct1/> of the attempts at that level.
+At the most detailed filter level there are <Value data={group_sizes} column=all_groups fmt=num0/> groups.
+The page shows the <Value data={group_sizes} column=shown_groups fmt=num0/> groups with at least 200 third
+attempts. They hold <Value data={group_sizes} column=shown_share fmt=pct1/> of the attempts at that level.
 
 ## Who reports attempts, by year
 
 ```sql coverage_by_year
 select
-    meet_year,
+    make_date(meet_year::int, 1, 1) as meet_year,
     sum(lifts_with_attempts) / sum(lifts) as coverage
 from opl.attempt_coverage
-where meet_year >= 2000
-group by meet_year
-order by meet_year
+where opl.attempt_coverage.meet_year >= 2000
+group by all
+order by 1
 ```
 
 Share of lifts with at least one reported attempt, all federations together, since 2000.
@@ -61,7 +61,7 @@ Share of lifts with at least one reported attempt, all federations together, sin
     x=meet_year
     y=coverage
     yFmt=pct0
-    xFmt="0"
+    xFmt=yyyy
     yMin=0
     yMax=1
     colorPalette={['#2370cd']}
@@ -84,7 +84,6 @@ order by meet_year desc
 select
     federation,
     sum(lifts) as lifts,
-    sum(lifts_with_attempts) as lifts_with_attempts,
     sum(lifts_with_attempts) / sum(lifts) as coverage
 from opl.attempt_coverage
 where '${inputs.year.value}' = 'All' or meet_year::varchar = '${inputs.year.value}'
@@ -95,8 +94,7 @@ order by lifts desc
 <DataTable data={coverage_by_federation} rows=15 search=true downloadable=false>
     <Column id=federation title="Federation" />
     <Column id=lifts title="Lifts" fmt=num0 />
-    <Column id=lifts_with_attempts title="With attempts" fmt=num0 />
-    <Column id=coverage title="Coverage" fmt=pct0 />
+    <Column id=coverage title="Attempts reported" fmt=pct0 />
 </DataTable>
 
 ## Missing values
@@ -136,8 +134,8 @@ select
 from opl.dbt_tests
 ```
 
-<Value data={test_count} column=passed/> of <Value data={test_count} column=tests/> automatic checks
-passed for this release. A new release is published only when every check passes.
+This release passed <Value data={test_count} column=passed/> of <Value data={test_count} column=tests/> automatic
+checks. A new release is published only when every check passes.
 
 <DataTable data={dbt_tests} rows=10 search=true downloadable=false>
     <Column id=test_name title="Check" wrap=true />

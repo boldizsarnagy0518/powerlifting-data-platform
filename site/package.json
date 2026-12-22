@@ -6,7 +6,7 @@
   "scripts": {
     "sources": "evidence sources --strict",
     "dev": "evidence dev",
-    "build": "evidence build:strict",
+    "build": "node build-checked.mjs",
     "preview": "evidence preview"
   },
   "dependencies": {

@@ -89,7 +89,14 @@ def convert_to_parquet(csv_file: Path, parquet_file: Path) -> None:
                 """
             )
     except (duckdb.ConversionException, duckdb.InvalidInputException) as error:
-        raise BadReleaseError(f"The CSV does not match the expected types: {error}") from error
+        # DuckDB's message quotes the whole CSV line, with the lifter's name. The logs of a
+        # public repository are public, so only the position is kept ("from None" hides the rest).
+        line = re.search(r"Line: (\d+)", str(error))
+        column = re.search(r'column "(\w+)"', str(error))
+        raise BadReleaseError(
+            "The CSV does not match the expected types, "
+            f"line {line.group(1) if line else '?'}, column {column.group(1) if column else '?'}"
+        ) from None
 
 
 def check_content(

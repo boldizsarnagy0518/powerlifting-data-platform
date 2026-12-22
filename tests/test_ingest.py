@@ -1,5 +1,6 @@
 import hashlib
 import json
+import traceback
 
 import duckdb
 import pytest
@@ -93,3 +94,13 @@ def test_damaged_zip_is_rejected(workspace):
 def test_changed_columns_are_rejected(header, message):
     with pytest.raises(ingest.BadReleaseError, match=message):
         ingest.check_header(header)
+
+
+def test_error_messages_do_not_contain_names(workspace):
+    rows = [result("Test Lifter 1"), result("Test Lifter 2", Squat3Kg="heavy")]
+    with pytest.raises(ingest.BadReleaseError) as caught:
+        ingest_rows(workspace, rows)
+    # The header is line 1, so the second result is line 3.
+    assert "line 3, column Squat3Kg" in str(caught.value)
+    # The full traceback is what a public log would show.
+    assert "Test Lifter" not in "".join(traceback.format_exception(caught.value))

@@ -74,7 +74,7 @@
 
 {#if rows.length > 0}
 	<ECharts {config} height="300px" />
-{:else}
+{:else if data?.dataLoaded}
 	<p class="my-6 text-sm">
 		Every jump size in this group has fewer than 200 third attempts, so nothing is shown.
 	</p>

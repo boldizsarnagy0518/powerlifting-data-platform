@@ -101,11 +101,11 @@ select *
 from opl.third_attempt_success
 where lift = '${inputs.lift}'
     and sex = '${inputs.sex}'
-    and weight_class = case '${inputs.sex}'
-        when 'M' then '${inputs.mens_class.value}'
-        when 'F' then '${inputs.womens_class.value}'
-        else 'All'
-    end
+    and weight_class = '${
+        inputs.sex === 'M' ? inputs.mens_class.value
+        : inputs.sex === 'F' ? inputs.womens_class.value
+        : 'All'
+    }'
     and equipment = '${inputs.equipment.value}'
 order by bin_order
 ```
