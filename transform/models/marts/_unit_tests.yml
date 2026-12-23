@@ -27,3 +27,31 @@ unit_tests:
     expect:
       rows:
         - {previous_release_id: 2024-01-01-aaa, previous_results: 5, unchanged: 2, changed: 2, added: 1, removed: 1, results_sharing_a_key: 2}
+
+  # Without limits, rounding in the last digit puts 200 of 200 above 1 and 255 of 255 below its
+  # own rate of 1.
+  - name: interval_of_an_all_good_group_ends_at_exactly_1
+    model: mart_third_attempt_success
+    given:
+      - input: ref('jump_bins')
+      - input: ref('weight_classes')
+      - input: ref('int_third_attempt_groups')
+        rows:
+          - &group {lift: squat, sex: All, weight_class: All, equipment: Raw, second_attempt: made, jump_bin: over 15 kg, attempts: 200, successes: 200}
+          - {<<: *group, equipment: Wraps, attempts: 255, successes: 255}
+    expect:
+      rows:
+        - {equipment: Raw, success_rate: 1, ci_high: 1}
+        - {equipment: Wraps, success_rate: 1, ci_high: 1}
+
+  - name: interval_of_an_all_missed_group_starts_at_exactly_0
+    model: mart_third_attempt_success
+    given:
+      - input: ref('jump_bins')
+      - input: ref('weight_classes')
+      - input: ref('int_third_attempt_groups')
+        rows:
+          - {<<: *group, successes: 0}
+    expect:
+      rows:
+        - {equipment: Raw, success_rate: 0, ci_low: 0}
