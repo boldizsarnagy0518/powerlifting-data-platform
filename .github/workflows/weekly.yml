@@ -56,7 +56,7 @@ jobs:
           # Without them the page would say nothing about changes, so somebody has to decide.
           last_release=$(tail -n 1 release_log.csv | cut -d, -f1)
           if [ ! -f "data/fingerprints/$last_release.parquet" ]; then
-            echo "::error::The fingerprints of $last_release are missing (they are kept for 90 days). Run the workflow with new_baseline to go on without a comparison."
+            echo "::error::The fingerprints of $last_release are missing (they are kept for 20 days). Run the workflow with new_baseline to go on without a comparison."
             exit 1
           fi
 
@@ -103,7 +103,8 @@ jobs:
         with:
           name: fingerprints
           path: data/fingerprints
-          retention-days: 90
+          # Survives one failed weekly run. Longer would not fit into the 500 MB of GitHub Free.
+          retention-days: 20
 
       - uses: actions/upload-artifact@v7
         with:

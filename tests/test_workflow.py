@@ -83,3 +83,14 @@ def test_new_baseline_skips_all_comparisons():
     assert step["if"] == "${{ !inputs.new_baseline }}"
     for name in ("Download and validate", "Write the data for the page"):
         assert build_step(name)["env"]["NEW_BASELINE"] == "${{ inputs.new_baseline }}"
+
+
+def test_old_fingerprints_do_not_fill_the_free_storage():
+    # GitHub Free has 500 MB. A weekly artifact holds two releases of about 65 MB each.
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    uploads = [step["with"] for step in workflow["jobs"]["build"]["steps"] if "with" in step]
+    days = next(w["retention-days"] for w in uploads if w.get("name") == "fingerprints")
+    assert days > 14  # one missed week must not lose them
+    assert -(-days // 7) * 2 * 65 < 500
+    message = build_step("Get the fingerprints of the last published release")["run"]
+    assert f"kept for {days} days" in message

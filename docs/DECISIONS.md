@@ -82,6 +82,10 @@ result, cut to 64 bits, and nothing else. The key is a repository secret.
 release itself (it has names), and GitHub's cache (entries are removed after 7 days without use, which is
 too close to a weekly schedule).
 
+The stored files are kept for 20 days. That survives one failed weekly run and keeps at most three of them, about
+390 MB. *Rejected:* 90 days, which would grow to about 1.7 GB. GitHub Free includes 500 MB, and its documentation
+does not say clearly whether public repositories count.
+
 If the key is lost or changed, the comparison has to start again. `fingerprint.py` stops with a clear
 message instead of reporting 4 million changes.
 
