@@ -19,7 +19,7 @@ from pathlib import Path
 import duckdb
 
 from pipeline import config
-from pipeline.release_log import read_log
+from pipeline.release_log import previous_release_id, read_log
 from pipeline.schema import COLUMNS
 
 # Example: openpowerlifting-2026-12-19/openpowerlifting-2026-12-19-ff7206c5.csv
@@ -145,8 +145,10 @@ def ingest_zip(zip_file: Path, etag: str | None = None, min_rows: int = MIN_ROWS
     log = read_log(config.RELEASE_LOG)
     rows = check_content(parquet_file, release_date, log[-1] if log else None, min_rows)
 
+    release_id = f"{release_date}-{revision}"
     manifest = {
-        "release_id": f"{release_date}-{revision}",
+        "release_id": release_id,
+        "previous_release_id": previous_release_id(config.RELEASE_LOG, release_id),
         "release_date": release_date,
         "revision": revision,
         "sha256": sha256_of(zip_file),
@@ -161,7 +163,7 @@ def ingest_zip(zip_file: Path, etag: str | None = None, min_rows: int = MIN_ROWS
     config.RAW_DIR.mkdir(parents=True, exist_ok=True)
     parquet_file.replace(config.RESULTS_FILE)
     config.MANIFEST_FILE.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    zip_file.replace(config.RAW_DIR / f"{manifest['release_id']}.zip")
+    zip_file.replace(config.RAW_DIR / f"{release_id}.zip")
     shutil.rmtree(work_dir)
     return manifest
 

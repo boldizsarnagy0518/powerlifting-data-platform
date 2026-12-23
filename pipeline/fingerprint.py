@@ -60,8 +60,6 @@ CONTENT_COLUMNS = [
     "Sanctioned",
 ]
 
-RELEASES_TO_KEEP = 2
-
 
 def keyed_hash_sql(text_sql: str) -> str:
     """SQL for the first 64 bits of HMAC-SHA256(key, text).
@@ -129,16 +127,18 @@ def main() -> None:
     config.FINGERPRINT_DIR.mkdir(parents=True, exist_ok=True)
     check_key(key)
 
-    release_id = json.loads(config.MANIFEST_FILE.read_text(encoding="utf-8"))["release_id"]
+    manifest = json.loads(config.MANIFEST_FILE.read_text(encoding="utf-8"))
+    release_id = manifest["release_id"]
     target = config.FINGERPRINT_DIR / f"{release_id}.parquet"
     if target.exists():
         print(f"Fingerprints for {release_id} already exist.")
         return
     write_fingerprints(release_id, key, target)
 
-    # Release ids start with the date, so the newest files sort last.
-    for old_file in sorted(config.FINGERPRINT_DIR.glob("*.parquet"))[:-RELEASES_TO_KEEP]:
-        old_file.unlink()
+    # Only this release and the one before it are compared.
+    for file in config.FINGERPRINT_DIR.glob("*.parquet"):
+        if file.stem not in (release_id, manifest["previous_release_id"]):
+            file.unlink()
     print(f"Wrote {target}")
 
 

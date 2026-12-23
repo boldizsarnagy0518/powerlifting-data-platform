@@ -61,7 +61,9 @@ def test_two_releases(run_pipeline, monkeypatch):
         "third-attempts.json",
     ]
 
-    assert run_pipeline(SECOND_RELEASE, "2024-01-20-bbb222")
+    # A second revision on the same day. Its hash sorts before the first one, so only the order in
+    # the release log says which one is older.
+    assert run_pipeline(SECOND_RELEASE, "2024-01-13-000222")
     assert fetch(COMPARISON) == [("2024-01-13-aaa111", 2, 2, 2, 2, 2)]
     # One corrected decision moves the rate of five lifts a lot, so the release stops until
     # somebody accepts it.
@@ -74,7 +76,7 @@ def test_two_releases(run_pipeline, monkeypatch):
     export.main()
     assert [row["release_id"] for row in read_log(config.RELEASE_LOG)] == [
         "2024-01-13-aaa111",
-        "2024-01-20-bbb222",
+        "2024-01-13-000222",
     ]
     assert compare_page_with_marts().differences == []
 

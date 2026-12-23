@@ -40,12 +40,13 @@ totals as (
 
 ),
 
+-- Stays empty when the fingerprints of the previous release are not there.
 previous_release as (
 
     select max(fingerprints.release_id) as release_id
     from {{ ref('stg_opl__fingerprints') }} as fingerprints
     inner join {{ ref('stg_opl__release') }} as current_release
-        on fingerprints.release_id < current_release.release_id
+        on fingerprints.release_id = current_release.previous_release_id
 
 )
 

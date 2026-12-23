@@ -9,10 +9,12 @@ unit_tests:
     given:
       - input: ref('stg_opl__release')
         rows:
-          - {release_id: 2024-01-08-bbb, release_date: 2024-01-08, revision: bbb, row_count: 5}
+          - {release_id: 2024-01-08-bbb, previous_release_id: 2024-01-08-ccc, release_date: 2024-01-08, revision: bbb, row_count: 5}
       - input: ref('stg_opl__fingerprints')
         rows:
           - {release_id: 2024-01-01-aaa}
+          # The previous release, although its id sorts after the current one
+          - {release_id: 2024-01-08-ccc}
           - {release_id: 2024-01-08-bbb}
       - input: ref('int_release_matches')
         rows:
@@ -26,7 +28,7 @@ unit_tests:
           - {result_key: 5, content_hash: 52, current_count: 1, previous_count: 0}
     expect:
       rows:
-        - {previous_release_id: 2024-01-01-aaa, previous_results: 5, unchanged: 2, changed: 2, added: 1, removed: 1, results_sharing_a_key: 2}
+        - {previous_release_id: 2024-01-08-ccc, previous_results: 5, unchanged: 2, changed: 2, added: 1, removed: 1, results_sharing_a_key: 2}
 
   # Without limits, rounding in the last digit puts 200 of 200 above 1 and 255 of 255 below its
   # own rate of 1.

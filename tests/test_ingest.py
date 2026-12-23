@@ -32,6 +32,7 @@ def test_good_release_is_stored_with_its_manifest(workspace):
     assert manifest["release_id"] == "2024-01-13-aaa111"
     assert manifest["release_date"] == "2024-01-13"
     assert manifest["revision"] == "aaa111"
+    assert manifest["previous_release_id"] is None
     assert (manifest["sha256"], manifest["size_bytes"]) == (sha256, size)
     assert json.loads(config.MANIFEST_FILE.read_text()) == manifest
     # A missed lift stays negative, and row 1 is the first line after the header.

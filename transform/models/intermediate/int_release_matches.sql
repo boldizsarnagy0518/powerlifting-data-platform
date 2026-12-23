@@ -4,12 +4,9 @@
 with releases as (
 
     select
-        current_release.release_id as current_id,
-        max(fingerprints.release_id) as previous_id
-    from {{ ref('stg_opl__release') }} as current_release
-    left join {{ ref('stg_opl__fingerprints') }} as fingerprints
-        on fingerprints.release_id < current_release.release_id
-    group by current_release.release_id
+        release_id as current_id,
+        previous_release_id as previous_id
+    from {{ ref('stg_opl__release') }}
 
 )
 

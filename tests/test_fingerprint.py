@@ -4,6 +4,7 @@ import duckdb
 import pytest
 
 from pipeline import config, fingerprint, ingest
+from pipeline.release_log import FIELDS, append_release
 from tests.conftest import TEST_KEY, make_zip, result
 
 
@@ -42,3 +43,15 @@ def test_a_missing_key_is_refused(workspace, monkeypatch):
     monkeypatch.delenv("FINGERPRINT_KEY")
     with pytest.raises(SystemExit, match="Set FINGERPRINT_KEY"):
         fingerprint.main()
+
+
+def test_the_current_and_the_previous_release_are_kept(workspace):
+    # Three revisions of one day. By name, the newest one would look like the oldest.
+    releases = ["2024-01-13-ccc333", "2024-01-13-bbb222", "2024-01-13-aaa111"]
+    for release in releases:
+        zip_file = make_zip(workspace / "new.zip", [result("Test Lifter 1")], release)
+        manifest = ingest.ingest_zip(zip_file, min_rows=1)
+        fingerprint.main()
+        append_release(config.RELEASE_LOG, dict.fromkeys(FIELDS, 0) | manifest)
+    kept = {file.stem for file in config.FINGERPRINT_DIR.glob("*.parquet")}
+    assert kept == {"2024-01-13-bbb222", "2024-01-13-aaa111"}

@@ -60,7 +60,6 @@ Where it can fail:
 - A corrected name, meet name, date, division or equipment looks like one removed and one added result.
   This also happens when a lifter gets a number, such as "#1", because of a namesake.
 - Under a shared key, a removed result and an unrelated new one would be counted as one change.
-- Two revisions released on the same date are sorted by their hash and not by time.
 - Meet town and state are not part of the key. They did not make any more rows unique.
 
 Age, country, state and points are ignored. They describe the lifter or are derived, so one fix can touch

@@ -19,6 +19,14 @@ def read_log(path: Path) -> list[dict]:
         return list(csv.DictReader(file))
 
 
+def previous_release_id(path: Path, release_id: str) -> str | None:
+    """The release published before this one. Ids cannot tell: two can have the same date."""
+    release_ids = [entry["release_id"] for entry in read_log(path)]
+    if release_id in release_ids:
+        release_ids = release_ids[: release_ids.index(release_id)]
+    return release_ids[-1] if release_ids else None
+
+
 def append_release(path: Path, release: dict) -> bool:
     """Add the release if it is not in the log yet. Return True if a line was added."""
     entries = read_log(path)
