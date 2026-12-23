@@ -15,6 +15,8 @@ import polars as pl
 
 from pipeline import config
 
+# From least to most supportive. When the same lifts are listed twice, the first one counts.
+SUPPORT = {"Raw": 1, "Wraps": 2, "Single-ply": 3, "Multi-ply": 4}
 LISTED_ONCE = ["Name", "Date", "Federation", "MeetCountry", "MeetState", "MeetTown", "MeetName"]
 
 GROUPS = [
@@ -69,10 +71,13 @@ def success_of_group(raw: pl.DataFrame, group: dict) -> tuple[int, int]:
     first, second, third = (f"{group['lift']}{n}Kg" for n in (1, 2, 3))
     pairs = (
         raw.filter(pl.col(second).is_not_null(), pl.col(third).is_not_null())
-        .filter(~pl.any_horizontal(pl.col(first, second, third) == 0))
-        # Lifts listed for a second division happened only once.
-        .unique(subset=[*LISTED_ONCE, first, second, third], keep="first", maintain_order=True)
+        # An unknown first attempt is fine, a zero is not.
+        .filter(pl.all_horizontal((pl.col(first, second, third) != 0).fill_null(True)))
         .filter(pl.col("Place") != "DD", pl.col("Sanctioned") != "No")
+        # Lifts listed for a second division happened only once.
+        .with_columns(support=pl.col("Equipment").replace_strict(SUPPORT, default=5))
+        .sort("support", "Equipment", "BodyweightKg", nulls_last=True)
+        .unique(subset=[*LISTED_ONCE, first, second, third], keep="first", maintain_order=True)
         .with_columns(second=pl.col(second), jump=pl.col(third).abs() - pl.col(second).abs())
         .filter(group["filter"])
     )

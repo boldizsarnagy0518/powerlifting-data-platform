@@ -26,3 +26,40 @@ def test_zero_weight_attempts_are_left_out_and_counted(run_pipeline):
         ("squat", "zero-weight attempt", 3),
     ]
     assert fetch("select sum(attempts) from mart_third_attempt_success where sex = 'All'") == [(2,)]
+
+
+def test_duplicates_do_not_depend_on_the_order_of_the_file(run_pipeline):
+    rows = [
+        # The same lifts in a more supportive category: they count as raw.
+        result("Test Lifter 1", Equipment="Multi-ply"),
+        result("Test Lifter 1", Equipment="Raw"),
+        result("Test Lifter 2", Equipment="Unlimited"),
+        result("Test Lifter 2", Equipment="Single-ply"),
+        # Only one of the two listings may be used, so that one counts.
+        result("Test Lifter 3", Place="DD"),
+        result("Test Lifter 3"),
+        result("Test Lifter 4", Sanctioned="No"),
+        result("Test Lifter 4"),
+        # Two bodyweights would mean two weight classes.
+        result("Test Lifter 5", BodyweightKg="83.5"),
+        result("Test Lifter 5", BodyweightKg="82.5"),
+        result("Test Lifter 5", BodyweightKg=""),
+    ]
+    tables = ["mart_third_attempt_success", "mart_exclusions", "mart_group_sizes"]
+    results = []
+    for order, release in ((rows, "2024-01-13-aaa111"), (rows[::-1], "2024-01-20-bbb222")):
+        assert run_pipeline(order, release)
+        results.append([sorted(fetch(f"select * from {table}")) for table in tables])
+    assert results[0] == results[1]
+
+    by_group = "select equipment, weight_class, attempts from mart_third_attempt_success "
+    assert sorted(fetch(by_group + "where equipment != 'All' and weight_class != 'All'")) == [
+        ("Raw", "83", 4),
+        ("Single-ply", "83", 1),
+    ]
+    assert sorted(fetch("select status, lifts from mart_exclusions")) == [
+        ("doping disqualification", 1),
+        ("same lifts listed twice", 4),
+        ("unsanctioned meet", 1),
+        ("usable", 5),
+    ]

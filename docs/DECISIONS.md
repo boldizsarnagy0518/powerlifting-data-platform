@@ -9,13 +9,13 @@ second-to-third attempt pairs per lift, and most groups with at least 200 attemp
 
 | Lift | Usable pairs |
 |---|---|
-| Squat | 1,228,041 |
-| Bench press | 1,739,930 |
-| Deadlift | 1,318,756 |
+| Squat | 1,228,044 |
+| Bench press | 1,739,933 |
+| Deadlift | 1,318,759 |
 
 The first design had 9 jump sizes and 6 equipment types. Only 37% of its most detailed groups reached
 200 attempts, so it **failed** the rule. The final design has 6 jump sizes after a made second, 3 after a
-missed second, and 4 equipment types. Now 1,163 of 1,722 groups (68%) reach 200, and they hold 99.1% of
+missed second, and 4 equipment types. Now 1,162 of 1,721 groups (68%) reach 200, and they hold 99.1% of
 the attempts at that level. Two dbt tests repeat this check on every build.
 
 *Rejected:* a lower limit than 200 (intervals wider than about ±7 points), and hiding groups without
@@ -23,14 +23,13 @@ changing the design (most filter combinations would have been empty).
 
 ## 2. Duplicate lifts count once
 
-A lifter who enters two divisions at one meet has two rows with the same lifts. That is 339,124 lifts, or
-3.5%. Lifts with the same lifter, meet, lift and first three attempts are counted once, and the first line
-in the file is kept.
+A lifter who enters two divisions at one meet has two rows with the same lifts. That is 339,111 lifts, or
+3.5%. Lifts with the same lifter, meet, lift and first three attempts are counted once. Listings that cannot
+be used are left out first. From the rest, the one with the least supportive equipment is kept.
 
 *Rejected:* removing only fully identical rows (this leaves most duplicates in), and keeping one row per
-lifter and meet (this would lose real second entries with different attempts).
-
-*Weak point:* the equipment category of the first line is used when the copies differ.
+lifter and meet (this would lose real second entries with different attempts), and keeping the first line in
+the file (the result would change when the file is sorted in another way).
 
 ## 3. All levels of the filters are calculated in dbt
 

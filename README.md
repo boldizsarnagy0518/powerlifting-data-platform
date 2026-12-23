@@ -11,7 +11,7 @@ equipment type.
 
 ## What it shows
 
-From the release of 19 December 2026: 4,100,791 results, with 4,286,727 usable third attempts. Success rate of the
+From the release of 19 December 2026: 4,100,791 results, with 4,286,736 usable third attempts. Success rate of the
 third attempt after a **made** second attempt, everybody together:
 
 | Weight added | Squat | Bench press | Deadlift |

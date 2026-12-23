@@ -35,9 +35,14 @@ this order in `transform/models/intermediate/int_attempt_checks.sql`:
    a pass from a missing number.
 4. **Doping disqualification (`DD`).** The result was cancelled. **Confirmed 1**
 5. **Unsanctioned meet.** OpenPowerlifting does not use these for rankings or records either. **Confirmed 2**
-6. **Same lifts listed twice.** Usually a lifter who entered two divisions. The lifts happened once.
-7. **Third lighter than second.** Not allowed in competition, so this is a data error (16 lifts).
-8. **No increase after a made second.** Also not allowed, so a data error (6 lifts).
+6. **Third lighter than second.** Not allowed in competition, so this is a data error (19 lifts).
+7. **No increase after a made second.** Also not allowed, so a data error (7 lifts).
+8. **Same lifts listed twice.** Usually a lifter who entered two divisions. The lifts happened once, so one listing
+   counts. This is checked last, so a listing that is left out for another reason never replaces a good one.
+
+When the listings name different equipment, the least supportive one counts: Raw, Wraps, Single-ply, Multi-ply, and
+then the two rare categories. Raw lifts are allowed in every category, but supported lifts are not allowed in Raw. If
+only the bodyweight differs, the lowest one counts. The order of the lines in the file never matters.
 
 **Other disqualified lifters (`DQ`) stay in.** Most of them missed all attempts at one lift. Without them the
 success rates would look too good, above all after a missed second. **Confirmed 3**
@@ -61,7 +66,7 @@ success rates would look too good, above all after a missed second. **Confirmed 
   many class systems (for example 82.5 and 83 kg), and separate groups for each would be too small. The junior
   classes (53 kg men, 43 kg women) are part of the lightest class. **Confirmed 6**
 - **Equipment:** Raw, Wraps, Single-ply and Multi-ply. Unlimited and Straps are too rare for their own filter
-  (together 12,319 usable lifts) and count only under "All".
+  (together 12,298 usable lifts) and count only under "All".
 - **Wraps on bench and deadlift:** knee wraps should not matter for these lifts, but the category is kept as
   reported and not joined with Raw. **Confirmed 7**
 - **Sex:** M and F. The Mx category is too small for a filter and counts only under "All".
