@@ -50,10 +50,14 @@ jobs:
         run: |
           run_id=$(gh run list --workflow weekly.yml --status success --limit 1 \
             --json databaseId --jq '.[0].databaseId // empty')
-          if [ -z "$run_id" ]; then
-            echo "No earlier successful run. This release becomes the baseline."
-          elif ! gh run download "$run_id" --name fingerprints --dir data/fingerprints; then
-            echo "::warning::The last fingerprints are gone (they are kept for 90 days). This release becomes the new baseline."
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --name fingerprints --dir data/fingerprints || true
+          fi
+          # Without them the page would say nothing about changes, so somebody has to decide.
+          last_release=$(tail -n 1 release_log.csv | cut -d, -f1)
+          if [ ! -f "data/fingerprints/$last_release.parquet" ]; then
+            echo "::error::The fingerprints of $last_release are missing (they are kept for 90 days). Run the workflow with new_baseline to go on without a comparison."
+            exit 1
           fi
 
       - name: Download and validate
