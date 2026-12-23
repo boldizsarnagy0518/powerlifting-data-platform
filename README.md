@@ -84,6 +84,7 @@ uv run pytest
 uv run ruff check .
 uv run python -m checks.independent_check
 uv run python -m checks.trace_results
+uv run python -m checks.clustered_errors
 uv run python -m checks.page_check
 ```
 
@@ -92,7 +93,8 @@ uv run python -m checks.page_check
 - About half of all recorded lifts have no attempts, because many federations publish only the best lift.
 - The data does not say how hard the second attempt was. That is the main reason why the rates are not advice.
 - Weight classes are worked out from bodyweight, so they can differ from the class a lifter entered.
-- The intervals treat attempts as independent, although many lifters appear more than once.
+- The intervals treat attempts as independent, although many lifters appear more than once. Counted per lifter, the
+  standard error is 2.4% larger in the median group and 17.5% larger at most (release of 19 December 2026).
 - The release comparison has no stable ID to work with. A corrected name, date, meet, event,
   equipment or division appears as one removed and one added result, so the counts of changes are estimates.
 - The wall shows whole lights out of 100, so 65.4% and 64.6% look the same. The exact rates are in the text and the table.

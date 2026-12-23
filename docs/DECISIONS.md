@@ -44,8 +44,11 @@ could not add up the visible groups to get a correct "All". `int_third_attempt_g
 A 95% Wilson score interval works for small samples and for rates near 0% or 100%, and it is one formula.
 
 *Rejected:* the simple normal interval (it can go below 0% or above 100%) and a bootstrap by lifter. The
-bootstrap would respect that the same lifters appear many times, but it is slow and harder to explain. In
-two large groups the lifter-aware error was 2% and 10% larger than the simple one, so little is lost.
+bootstrap would respect that the same lifters appear many times, but it is slow and harder to explain.
+
+`checks/clustered_errors.py` shows what this costs. It computes the standard error of all 1,961 published groups
+again, with the attempts of one lifter as one cluster. In the release of 19 December 2026 it was 2.4% larger in the
+median group and 17.5% larger at most (men's 66 kg class, single-ply deadlift after a made second, >7.5 to 10 kg).
 
 ## 5. Matching results between two releases
 
