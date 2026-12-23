@@ -1,6 +1,7 @@
 """Runs a shell step of the weekly workflow with a stand-in for GitHub's command line tool."""
 
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -61,6 +62,20 @@ def test_missing_fingerprints_stop_the_run(tmp_path, run_id, artifact, exit_code
     )
     assert done.returncode == exit_code, done.stdout + done.stderr
     assert ("::error::" in done.stdout) == (exit_code == 1)
+
+
+def test_new_baseline_is_only_set_by_hand():
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    triggers = workflow[True]  # YAML 1.1 reads the key "on" as true
+    # A scheduled run has no inputs, so new_baseline is empty there.
+    assert sorted(triggers) == ["schedule", "workflow_dispatch"]
+    assert triggers["workflow_dispatch"]["inputs"]["new_baseline"]["default"] is False
+    # Nothing in the repository starts this workflow or sets the variable to a fixed value.
+    for file in WORKFLOW.parent.glob("*.yml"):
+        text = file.read_text(encoding="utf-8")
+        assert "gh workflow run" not in text
+        values = re.findall(r"NEW_BASELINE: *(.*)", text)
+        assert set(values) <= {"${{ inputs.new_baseline }}"}
 
 
 def test_new_baseline_skips_all_comparisons():

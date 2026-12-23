@@ -89,7 +89,7 @@ def test_two_releases(run_pipeline, monkeypatch):
     assert any("squat, M, 83, Raw, made, >7.5 to 10 kg" in text for text in differences)
 
 
-def test_a_failed_check_keeps_the_last_good_export(run_pipeline):
+def test_a_failed_check_keeps_the_last_good_export(run_pipeline, monkeypatch):
     assert run_pipeline(FIRST_RELEASE, "2024-01-13-aaa111")
     export.main()
     # The page of a first release has nothing to compare with, and has to say so.
@@ -99,8 +99,10 @@ def test_a_failed_check_keeps_the_last_good_export(run_pipeline):
     # An equipment value that nobody has seen before passes the file checks, but not dbt.
     bad_release = [*SECOND_RELEASE, result("Test Lifter 7", Equipment="Exoskeleton")]
     assert not run_pipeline(bad_release, "2024-01-20-bbb222")
-    with pytest.raises(export.ExportError, match="did not pass"):
-        export.main()
+    for new_baseline in ("false", "true"):
+        monkeypatch.setenv("NEW_BASELINE", new_baseline)
+        with pytest.raises(export.ExportError, match="did not pass"):
+            export.main()
 
     assert public_files() == before
     assert len(read_log(config.RELEASE_LOG)) == 1

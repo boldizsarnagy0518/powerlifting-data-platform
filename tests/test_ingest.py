@@ -73,6 +73,24 @@ def test_bad_release_never_replaces_the_good_one(workspace, rows, release, messa
     assert (current_rows(), config.MANIFEST_FILE.read_text()) == before
 
 
+@pytest.mark.parametrize(
+    ("rows", "release", "min_rows", "message"),
+    [
+        ([result("Test Lifter 1", Squat3Kg="heavy")], "2024-01-20-bbb222", 1, "expected types"),
+        ([result("Test Lifter 1", Date="2030-01-01")], "2024-01-20-bbb222", 1, "after the release"),
+        (ROWS, "2024-01-06-bbb222", 1, "older than the last good one"),
+        (ROWS, "2024-01-20-bbb222", ingest.MIN_ROWS, "Only 2 rows"),
+    ],
+)
+def test_a_new_baseline_does_not_accept_bad_data(
+    workspace, monkeypatch, rows, release, min_rows, message
+):
+    append_release(config.RELEASE_LOG, dict.fromkeys(FIELDS, 0) | ingest_rows(workspace, ROWS))
+    monkeypatch.setenv("NEW_BASELINE", "true")
+    with pytest.raises(ingest.BadReleaseError, match=message):
+        ingest_rows(workspace, rows, release, min_rows)
+
+
 def test_a_new_baseline_accepts_lost_rows(workspace, monkeypatch):
     append_release(config.RELEASE_LOG, dict.fromkeys(FIELDS, 0) | ingest_rows(workspace, ROWS))
     monkeypatch.setenv("NEW_BASELINE", "true")

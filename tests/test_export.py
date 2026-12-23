@@ -68,7 +68,9 @@ def test_a_green_build_gives_the_list_of_checks(tmp_path):
         ({"manifest_run": "run 2"}, "another dbt command"),
     ],
 )
-def test_anything_else_is_refused(tmp_path, changes, message):
+@pytest.mark.parametrize("new_baseline", ["false", "true"])
+def test_anything_else_is_refused(tmp_path, monkeypatch, changes, message, new_baseline):
+    monkeypatch.setenv("NEW_BASELINE", new_baseline)
     with pytest.raises(export.ExportError, match=message):
         export.read_dbt_results(write_run(tmp_path, **changes))
 
