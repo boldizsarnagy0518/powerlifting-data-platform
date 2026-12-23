@@ -41,10 +41,21 @@ def test_anything_else_is_refused(tmp_path, changes, message):
         export.read_dbt_results(write_run(tmp_path, **changes))
 
 
-def test_a_lifter_name_in_a_public_file_is_found(tmp_path):
+@pytest.mark.parametrize(
+    "content",
+    [
+        {"rows": [{"label": "Test Lifter 1"}]},
+        {"groups": {"squat|Test Lifter 1": 3}},
+        [["n", ["Test Lifter 1"]]],
+    ],
+)
+def test_a_lifter_name_in_a_public_file_is_found(tmp_path, content):
+    file = tmp_path / "leak.json"
+    file.write_text(json.dumps(content))
     with duckdb.connect() as connection:
         connection.execute("create table stg_opl__results as select 'Test Lifter 1' as lifter_name")
-        file = (tmp_path / "leak.parquet").as_posix()
-        connection.execute(f"copy (select 1 as n, 'Test Lifter 1' as label) to '{file}'")
-        with pytest.raises(export.ExportError, match="leak.parquet has lifter names"):
+        with pytest.raises(export.ExportError, match="leak.json has lifter names"):
             export.check_no_names(connection, tmp_path)
+
+        file.write_text(json.dumps({"label": "squat", "attempts": 3}))
+        export.check_no_names(connection, tmp_path)

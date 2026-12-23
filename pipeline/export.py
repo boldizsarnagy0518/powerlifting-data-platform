@@ -1,4 +1,4 @@
-"""Step 4: write the tables for the public page, but only if every dbt check passed.
+"""Step 4: write the data for the public page, but only if every dbt check passed.
 
 Run with: uv run python -m pipeline.export
 
@@ -12,10 +12,10 @@ from pathlib import Path
 
 import duckdb
 
-from pipeline import config
+from pipeline import config, site_data
 from pipeline.release_log import append_release
 
-# Only these tables may leave the local machine. None of them has a lifter name.
+# The public files are made from these tables only. None of them has a lifter name.
 PUBLIC_TABLES = [
     "mart_third_attempt_success",
     "mart_group_sizes",
@@ -27,7 +27,7 @@ PUBLIC_TABLES = [
 
 
 class ExportError(Exception):
-    """The tables must not be published."""
+    """The data must not be published."""
 
 
 def read_dbt_results(results_file: Path) -> list[dict]:
@@ -63,22 +63,28 @@ def read_dbt_results(results_file: Path) -> list[dict]:
     ]
 
 
+def texts(value) -> set[str]:
+    """Collect every text in a JSON value. Keys such as "squat|M|93" also give their parts."""
+    if isinstance(value, str):
+        return {value, *value.split("|")}
+    if isinstance(value, dict):
+        return set().union(*(texts(key) | texts(item) for key, item in value.items()))
+    if isinstance(value, list):
+        return set().union(*(texts(item) for item in value))
+    return set()
+
+
 def check_no_names(connection: duckdb.DuckDBPyConnection, folder: Path) -> None:
-    """Compare every text value in the public files with the list of lifter names."""
-    for file in folder.glob("*.parquet"):
-        source = f"read_parquet('{file.as_posix()}')"
-        columns = connection.execute(f"describe from {source}").fetchall()
-        for column, column_type, *_ in columns:
-            if column_type != "VARCHAR":
-                continue
-            leaks = connection.execute(
-                f"""
-                select count(*) from {source}
-                where "{column}" in (select lifter_name from stg_opl__results)
-                """
-            ).fetchone()[0]
-            if leaks:
-                raise ExportError(f"{file.name} has lifter names in the column {column}")
+    """Compare every text in the public files with the list of lifter names."""
+    for file in folder.iterdir():
+        public_texts = sorted(texts(json.loads(file.read_text(encoding="utf-8"))))
+        leaks = connection.execute(
+            "select count(*) from stg_opl__results where lifter_name in (select unnest(?))",
+            [public_texts],
+        ).fetchone()[0]
+        if leaks:
+            # Do not print the name: this message ends up in a public log.
+            raise ExportError(f"{file.name} has lifter names")
 
 
 def main() -> None:
@@ -96,24 +102,24 @@ def main() -> None:
         if built_release != manifest["release_id"]:
             raise ExportError(f"The warehouse holds {built_release}, run dbt build again")
 
-        for table in PUBLIC_TABLES:
-            target = (new_files / f"{table}.parquet").as_posix()
-            connection.execute(f"copy (from {table}) to '{target}' (format parquet)")
+        files = {
+            "third-attempts.json": site_data.third_attempts(connection),
+            "data-quality.json": site_data.data_quality(connection, tests),
+            "releases.json": site_data.releases(connection),
+        }
+        for name, content in files.items():
+            text = json.dumps(content, ensure_ascii=False, separators=(",", ":"))
+            (new_files / name).write_text(text, encoding="utf-8")
         check_no_names(connection, new_files)
-
-    tests_json = new_files / "dbt_tests.json"
-    tests_json.write_text(json.dumps(tests), encoding="utf-8")
-    target = (new_files / "dbt_tests.parquet").as_posix()
-    duckdb.execute(f"copy (from read_json('{tests_json.as_posix()}')) to '{target}'")
 
     # Everything is ready: replace the files of the last good release.
     config.SITE_DATA_DIR.mkdir(parents=True, exist_ok=True)
-    for file in new_files.glob("*.parquet"):
-        file.replace(config.SITE_DATA_DIR / file.name)
+    for name in files:
+        (new_files / name).replace(config.SITE_DATA_DIR / name)
     shutil.rmtree(new_files)
 
     append_release(config.RELEASE_LOG, manifest)
-    print(f"Exported {len(PUBLIC_TABLES) + 1} tables, {len(tests)} dbt tests passed.")
+    print(f"Exported {len(files)} files, {len(tests)} dbt tests passed.")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,11 @@
-"""Runs all steps on two invented releases, to test the release comparison from end to end."""
+"""Runs all steps on two invented releases, from the zip file to the page in a browser."""
+
+import json
 
 import duckdb
 import pytest
 
+from checks.page_check import compare_page_with_marts
 from pipeline import config, export
 from pipeline.release_log import read_log
 from tests.conftest import result
@@ -47,7 +50,11 @@ def test_two_releases(run_pipeline):
     # Nothing to compare with yet, so the counts must be empty and not zero.
     assert fetch(COMPARISON) == [(None, None, None, None, None, 2)]
     export.main()
-    assert len(list(config.SITE_DATA_DIR.glob("*.parquet"))) == len(export.PUBLIC_TABLES) + 1
+    assert sorted(file.name for file in config.SITE_DATA_DIR.iterdir()) == [
+        "data-quality.json",
+        "releases.json",
+        "third-attempts.json",
+    ]
 
     assert run_pipeline(SECOND_RELEASE, "2024-01-20-bbb222")
     assert fetch(COMPARISON) == [("2024-01-13-aaa111", 2, 2, 2, 2, 2)]
@@ -56,11 +63,22 @@ def test_two_releases(run_pipeline):
         "2024-01-13-aaa111",
         "2024-01-20-bbb222",
     ]
+    assert compare_page_with_marts().differences == []
+
+    # The comparison is only worth something if it notices a wrong number.
+    file = config.SITE_DATA_DIR / "third-attempts.json"
+    data = json.loads(file.read_text(encoding="utf-8"))
+    data["groups"]["squat|M|83|Raw|made"][">7.5 to 10 kg"][1] -= 1
+    file.write_text(json.dumps(data), encoding="utf-8")
+    differences = compare_page_with_marts().differences
+    assert any("squat, M, 83, Raw, made, >7.5 to 10 kg" in text for text in differences)
 
 
 def test_a_failed_check_keeps_the_last_good_export(run_pipeline):
     assert run_pipeline(FIRST_RELEASE, "2024-01-13-aaa111")
     export.main()
+    # The page of a first release has nothing to compare with, and has to say so.
+    assert compare_page_with_marts().differences == []
     before = {file.name: file.read_bytes() for file in config.SITE_DATA_DIR.iterdir()}
 
     # An equipment value that nobody has seen before passes the file checks, but not dbt.
