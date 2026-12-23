@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       new_baseline:
-        description: Accept this release without comparing it with the last one (needed after FINGERPRINT_KEY was changed, or when a strong change is real)
+        description: Accept this release without comparing it with the last one (needed once after FINGERPRINT_KEY or our counting rules changed, or when a strong change is real)
         type: boolean
         default: false
 
