@@ -283,6 +283,14 @@ def check_releases(page: Page, connection: duckdb.DuckDBPyConnection, result: Co
     result.same("Changes", page.locator("#change-rows tr").evaluate_all(READ_TABLE), expected)
 
 
+def check_width(page: Page, path: str, result: Comparison) -> None:
+    for lift in page.locator("#lifts label").all() or [None]:
+        if lift:
+            lift.click()
+        wide = page.evaluate(READ_WIDE_TABLES)
+        result.same(f"Too wide for 320 px on /{path}", wide, [])
+
+
 def launch_browser(playwright):
     try:
         return playwright.chromium.launch(channel="chrome")
@@ -307,19 +315,16 @@ def compare_page_with_marts() -> Comparison:
             launch_browser(playwright) as browser,
         ):
             for path, check in checks.items():
-                page = browser.new_page()
+                page = browser.new_page(viewport={"width": 320, "height": 700})
                 problems, requests = [], []
                 page.on("console", lambda message, found=problems: found.append(message.text))
                 page.on("pageerror", lambda error, found=problems: found.append(str(error)))
                 page.on("request", lambda request, found=requests: found.append(request.url))
                 page.goto(address + path, wait_until="networkidle")
+                # The first view has the longest numbers, the last one has hidden groups.
+                check_width(page, path, result)
                 check(page, connection, result)
-                page.set_viewport_size({"width": 320, "height": 700})
-                for lift in page.locator("#lifts label").all() or [None]:
-                    if lift:
-                        lift.click()
-                    wide = page.evaluate(READ_WIDE_TABLES)
-                    result.same(f"Too wide for 320 px on /{path}", wide, [])
+                check_width(page, path, result)
                 outside = [url for url in requests if not url.startswith(address)]
                 result.same(f"Browser messages on /{path}", problems, [])
                 result.same(f"Requests to other sites on /{path}", outside, [])

@@ -170,8 +170,7 @@ summary, .more { min-height: 2.75rem; padding: 0.6rem 0; cursor: pointer; text-d
 
 @media (max-width: 40rem) {
   table { font-size: 0.9375rem; }
-  th, td { padding-left: 0.6rem; }
-  #numbers td:last-child { white-space: normal; }
+  th, td { padding-left: 0.6rem; white-space: normal; }
   .year-chart text { font-size: 26px; }
   .year-chart text.minor { display: none; }
 }
