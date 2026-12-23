@@ -7,7 +7,6 @@ good release stay in place.
 """
 
 import json
-import os
 import shutil
 from pathlib import Path
 
@@ -116,7 +115,7 @@ def main() -> None:
 
         numbers = release_check.measure(connection, manifest["row_count"])
         log = read_log(config.RELEASE_LOG)
-        if os.environ.get("NEW_BASELINE") == "true":
+        if release_check.is_new_baseline():
             print("NEW_BASELINE is set, so the release is not compared with the last one.")
         elif log:
             release_check.compare(numbers, log[-1])

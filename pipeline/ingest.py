@@ -19,6 +19,7 @@ from pathlib import Path
 import duckdb
 
 from pipeline import config
+from pipeline.release_check import is_new_baseline
 from pipeline.release_log import previous_release_id, read_log
 from pipeline.schema import COLUMNS
 
@@ -117,7 +118,8 @@ def check_content(
                 f"Release {release_date} is older than the last good one, "
                 f"{previous['release_date']}"
             )
-        if rows < int(previous["row_count"]) * (1 - MAX_ROW_LOSS):
+        fewest = int(previous["row_count"]) * (1 - MAX_ROW_LOSS)
+        if rows < fewest and not is_new_baseline():
             raise BadReleaseError(f"Row count fell from {int(previous['row_count']):,} to {rows:,}")
     return rows
 

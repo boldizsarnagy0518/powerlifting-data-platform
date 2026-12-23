@@ -73,6 +73,12 @@ def test_bad_release_never_replaces_the_good_one(workspace, rows, release, messa
     assert (current_rows(), config.MANIFEST_FILE.read_text()) == before
 
 
+def test_a_new_baseline_accepts_lost_rows(workspace, monkeypatch):
+    append_release(config.RELEASE_LOG, dict.fromkeys(FIELDS, 0) | ingest_rows(workspace, ROWS))
+    monkeypatch.setenv("NEW_BASELINE", "true")
+    assert ingest_rows(workspace, ROWS[:1], "2024-01-20-bbb222")["row_count"] == 1
+
+
 def test_too_few_rows_are_rejected(workspace):
     with pytest.raises(ingest.BadReleaseError, match="Only 2 rows"):
         ingest_rows(workspace, ROWS, min_rows=ingest.MIN_ROWS)

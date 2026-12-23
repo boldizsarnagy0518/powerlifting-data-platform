@@ -64,6 +64,7 @@ def workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "SITE_DATA_DIR", tmp_path / "site_data")
     monkeypatch.setenv("OPL_DATA_DIR", data.as_posix())
     monkeypatch.setenv("FINGERPRINT_KEY", TEST_KEY)
+    monkeypatch.delenv("NEW_BASELINE", raising=False)
     return tmp_path
 
 

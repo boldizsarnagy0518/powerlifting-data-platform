@@ -1,5 +1,7 @@
 """Stop a release whose main numbers moved more than normal weeks can explain."""
 
+import os
+
 import duckdb
 
 # Since 2023 the busiest week added 0.5% to rows and pairs and moved a rate by 0.05 points at most.
@@ -18,6 +20,11 @@ RATE_FIELDS = [
 
 class SuspiciousChangeError(Exception):
     """The release differs too much from the last published one."""
+
+
+def is_new_baseline() -> bool:
+    """True when somebody decided to accept this release without a comparison."""
+    return os.environ.get("NEW_BASELINE") == "true"
 
 
 def measure(connection: duckdb.DuckDBPyConnection, row_count: int) -> dict:

@@ -63,8 +63,8 @@ def test_missing_fingerprints_stop_the_run(tmp_path, run_id, artifact, exit_code
     assert ("::error::" in done.stdout) == (exit_code == 1)
 
 
-def test_new_baseline_skips_both_comparisons():
+def test_new_baseline_skips_all_comparisons():
     step = build_step("Get the fingerprints of the last published release")
     assert step["if"] == "${{ !inputs.new_baseline }}"
-    step = build_step("Write the data for the page")
-    assert step["env"]["NEW_BASELINE"] == "${{ inputs.new_baseline }}"
+    for name in ("Download and validate", "Write the data for the page"):
+        assert build_step(name)["env"]["NEW_BASELINE"] == "${{ inputs.new_baseline }}"

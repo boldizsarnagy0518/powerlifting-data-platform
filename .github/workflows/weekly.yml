@@ -61,6 +61,8 @@ jobs:
           fi
 
       - name: Download and validate
+        env:
+          NEW_BASELINE: ${{ inputs.new_baseline }}
         run: uv run python -m pipeline.ingest
 
       - name: Check the age of the release
