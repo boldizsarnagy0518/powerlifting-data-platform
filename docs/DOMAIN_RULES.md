@@ -50,6 +50,9 @@ success rates would look too good, above all after a missed second. **Confirmed 
 
 **Guest lifters (`G`) stay in.** Their lifts are judged like all others.
 
+These are rules 2. The first published page used rules 1: the first listing in the file counted, before any other reason
+was checked, and there was no rule for 0 kg. Every line of `release_log.csv` names its rules.
+
 ## Jump size
 
 - Jump = weight of the third attempt minus weight of the second, both without the sign.

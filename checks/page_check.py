@@ -279,7 +279,7 @@ def check_releases(page: Page, connection: duckdb.DuckDBPyConnection, result: Co
         kinds = ("added", "changed", "removed", "unchanged")
         expected = [[kind, f"{release[kind]:,}"] for kind in kinds]
     else:
-        result.same("First release", "This is the first release tracked here" in text, True)
+        result.same("No comparison", "This release is a starting point" in text, True)
     result.same("Changes", page.locator("#change-rows tr").evaluate_all(READ_TABLE), expected)
 
 

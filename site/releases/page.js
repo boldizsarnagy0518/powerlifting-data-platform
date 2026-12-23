@@ -15,7 +15,7 @@ if (release.previous_release_id) {
   find("changes").hidden = false;
 } else {
   find("comparison").textContent =
-    "This is the first release tracked here, so there is nothing to compare it with yet. " +
+    "This release is a starting point, so it is not compared with an earlier one. " +
     "The counts of added, changed and removed results will appear after the next release.";
 }
 

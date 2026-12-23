@@ -18,6 +18,7 @@ SAME = {
     "third lighter than second": 19,
     "no increase after a made second": 7,
 } | dict.fromkeys(release_check.RATE_FIELDS, 0.5)
+SAME |= {"rules": release_check.RULES}
 LAST = {"release_id": "2024-01-13-aaa111"} | {field: str(value) for field, value in SAME.items()}
 
 
@@ -77,6 +78,12 @@ def test_impossible_attempts_stop_every_release(monkeypatch, reason, new_baselin
     check_data_errors(SAME | {reason: 50})
     with pytest.raises(SuspiciousChangeError, match=f"5,000 lifts with '{reason}'"):
         check_data_errors(SAME | {reason: 5_000})
+
+
+@pytest.mark.parametrize("old_rules", ["1 (first listing counts for duplicates)", "", None])
+def test_numbers_counted_with_other_rules_are_never_compared(old_rules):
+    with pytest.raises(SuspiciousChangeError, match="own counting rules changed"):
+        compare(SAME, LAST | {"rules": old_rules})
 
 
 def test_every_exclusion_reason_has_a_limit():

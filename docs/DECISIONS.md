@@ -100,6 +100,12 @@ exclusion reasons, and a sixth of the limit for rates. Only one real release was
 rebuilt from the meet dates. They leave out old meets that are added later. If a strong change is real, `new_baseline`
 in the workflow accepts it.
 
+The log also names our counting rules. Numbers that were counted with other rules are not compared: the export stops
+and asks for one run with `new_baseline`. That run adds a line with the new rules, even when the file is the same. So a
+change of our own never looks like a change in the source. The page of 23 December 2026 was built with rules 1. Rules 2
+moved 1,304 of its 1,962 groups, most of them by a few attempts. The comparison of two files is not affected, because
+the fingerprints are made from the raw file.
+
 Impossible attempts, such as 0 kg, have a fixed limit of 50 per kind. `new_baseline` does not switch that off, and it
 does not switch off any check of the file or any dbt test.
 

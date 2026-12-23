@@ -6,7 +6,7 @@ from pathlib import Path
 from pipeline.release_check import COUNT_FIELDS, EXCLUSION_FIELDS, RATE_FIELDS
 
 FIELDS = [
-    *("release_id", "release_date", "revision", "sha256", "size_bytes"),
+    *("release_id", "release_date", "revision", "sha256", "size_bytes", "rules"),
     *COUNT_FIELDS,
     *RATE_FIELDS,
     *EXCLUSION_FIELDS,
@@ -17,7 +17,8 @@ def read_log(path: Path) -> list[dict]:
     if not path.exists():
         return []
     with path.open(encoding="utf-8", newline="") as file:
-        return list(csv.DictReader(file))
+        # A log from before a column was added has no value for it.
+        return [dict.fromkeys(FIELDS) | line for line in csv.DictReader(file)]
 
 
 def previous_release_id(path: Path, release_id: str) -> str | None:
@@ -29,9 +30,10 @@ def previous_release_id(path: Path, release_id: str) -> str | None:
 
 
 def append_release(path: Path, release: dict) -> bool:
-    """Add the release if it is not in the log yet. Return True if a line was added."""
+    """Add the release, or the same release counted with new rules. Return True if added."""
     entries = read_log(path)
-    if any(entry["release_id"] == release["release_id"] for entry in entries):
+    line = (release["release_id"], release["rules"])
+    if any((entry["release_id"], entry["rules"]) == line for entry in entries):
         return False
     entries.append({field: release[field] for field in FIELDS})
     with path.open("w", encoding="utf-8", newline="") as file:

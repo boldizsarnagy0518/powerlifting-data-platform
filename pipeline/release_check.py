@@ -4,6 +4,11 @@ import os
 
 import duckdb
 
+# Our own counting rules, see docs/DOMAIN_RULES.md. When one changes, raise the number and say what
+# changed. The text goes into release_log.csv. Numbers that were counted with other rules are
+# never compared, so our own change cannot look like a change in the source.
+RULES = "2 (least supportive equipment counts for duplicates, zero-weight attempts are left out)"
+
 # Since 2023 the busiest week added 0.5% to rows and pairs and moved a rate by 0.05 points at most.
 MAX_GROWTH = 0.02
 MAX_LOSS = 0.005
@@ -67,7 +72,7 @@ def measure(connection: duckdb.DuckDBPyConnection, row_count: int) -> dict:
         """
     ).fetchall()
     return (
-        {"row_count": row_count, "usable_pairs": pairs}
+        {"rules": RULES, "row_count": row_count, "usable_pairs": pairs}
         | rates
         | dict.fromkeys(EXCLUSION_FIELDS, 0)
         | dict(exclusions)
@@ -86,6 +91,12 @@ def check_data_errors(current: dict) -> None:
 
 def compare(current: dict, last: dict) -> None:
     """Compare with the last published release, as it is written in release_log.csv."""
+    if last["rules"] != RULES:
+        raise SuspiciousChangeError(
+            f"Our own counting rules changed since {last['release_id']}, so its numbers cannot be "
+            f"compared. Old: {last['rules'] or 'unknown'}. New: {RULES}. "
+            "Start one run by hand with NEW_BASELINE=true."
+        )
     problems = []
     for field in COUNT_FIELDS:
         change = current[field] / int(last[field]) - 1
