@@ -43,7 +43,7 @@ flowchart LR
 |---|---|
 | `pipeline/` | Python steps: download and validate, fingerprint, export |
 | `transform/` | dbt project: models, tests, unit tests, seeds |
-| `checks/` | Independent recalculation with Polars, a trace of 10 random results, and a comparison of the finished page with the marts |
+| `checks/` | Independent recalculation with Polars, a trace of 10 random results, standard errors per lifter, and a comparison of the finished page with the marts |
 | `site/` | The page: plain HTML, CSS and JavaScript, without a framework or a build step |
 | `tests/` | pytest, with invented data only |
 | `.github/workflows/` | Tests on every push, and the weekly release |

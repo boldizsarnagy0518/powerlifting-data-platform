@@ -37,8 +37,9 @@ def third_attempts(connection: duckdb.DuckDBPyConnection) -> dict:
         groups.setdefault(group, {})[row["jump_bin"]] = [
             row["attempts"],
             row["successes"],
-            round(row["ci_low"], 6),
-            round(row["ci_high"], 6),
+            # The page shows one decimal of a percentage. Rounding twice could change it.
+            round(row["ci_low"], 3),
+            round(row["ci_high"], 3),
         ]
 
     release = rows(connection, "select release_date from mart_release_comparison")[0]
