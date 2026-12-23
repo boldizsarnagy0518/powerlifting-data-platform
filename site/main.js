@@ -19,15 +19,14 @@ let shown = null; // what the wall shows now, for the chalk marks of the next ch
 
 const inHundred = (group) => Math.round((group.successes / group.attempts) * LIGHTS);
 
-// ">2.5 to 5 kg" is exact, but "2.5 to 5 kg" is easier to read in a sentence.
-const plainJump = (jump) => jump.replace(">", "");
-
-function shortJump(jump) {
-  return plainJump(jump).replace(" kg", "").replace(/(\d) to /, "$1–");
-}
+// ">2.5 to 5 kg" becomes ">2.5–5". The ">" stays, because a jump of 2.5 kg is in the group below.
+const shortJump = (jump) => jump.replace(" kg", "").replace(/(\d) to /, "$1–");
 
 function afterJump(jump) {
-  if (view.second === "made") return `after a jump of ${plainJump(jump)}`;
+  if (view.second === "made") {
+    const words = jump.replace(/>(.+) to /, "more than $1 and up to ").replace("over", "more than");
+    return `after adding ${words}`;
+  }
   if (jump === "same weight") return "when the missed weight was repeated";
   return `after a miss and ${jump}`;
 }

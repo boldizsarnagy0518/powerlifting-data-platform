@@ -47,6 +47,7 @@ views => views.map(([lift, second, sex, weightClass, equipment]) => {
                 white: column.querySelectorAll("circle.white").length,
                 red: column.querySelectorAll("circle.red").length,
                 good: column.querySelector(".good").textContent,
+                label: column.querySelector(".jump").textContent,
                 attempts: column.querySelector(".attempts").textContent,
                 spoken: column.querySelector("input").getAttribute("aria-label"),
                 sentence: find("sentence").textContent,
@@ -106,10 +107,15 @@ def check_main_page(page: Page, connection: duckdb.DuckDBPyConnection, result: C
         ).fetchall()
     }
     jumps = {"made": [], "missed": []}
-    for second, jump in connection.execute(
-        "select second_attempt, jump_bin from jump_bins order by bin_order"
+    limits = {}
+    for second, jump, over, up_to in connection.execute(
+        "select second_attempt, jump_bin, over_kg::double, up_to_kg::double "
+        "from jump_bins order by bin_order"
     ).fetchall():
         jumps[second].append(jump)
+        # "Up to 2.5" and "over 15" are clear. A group between two limits has to name both.
+        if over > 0 and up_to < 1000:
+            limits[jump] = (f"{over:g}", f"{up_to:g}")
     people = [("All", "All"), ("M", "All"), ("F", "All")]
     people += connection.execute(
         "select sex, weight_class from weight_classes order by sex, class_order"
@@ -133,6 +139,14 @@ def check_main_page(page: Page, connection: duckdb.DuckDBPyConnection, result: C
             place = f"{name}, {column['jump']}"
             key = (lift, sex, weight_class, equipment, second, column["jump"])
             lights = (column["white"], column["red"])
+            if column["jump"] in limits:
+                over, up_to = limits[column["jump"]]
+                result.same(f"{place}: label", column["label"], f">{over}–{up_to}")
+                words = f"after adding more than {over} and up to {up_to} kg."
+                text = column["sentence"] + column["detail"]
+                # The message for a view without any large group names no jump.
+                if not column["detail"].startswith("Every column"):
+                    result.same(f"{place}: jump in words", words in text, True)
             if key not in published:
                 result.same(f"{place}: lights", lights, (0, 0))
                 result.same(f"{place}: number", column["good"], "–")
