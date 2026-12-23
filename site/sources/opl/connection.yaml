@@ -1,5 +1,0 @@
-# An empty in-memory DuckDB that only reads the Parquet files written by pipeline/export.py.
-name: opl
-type: duckdb
-options:
-  filename: ":memory:"

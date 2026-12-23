@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Third Attempts: how big a jump pays off?</title>
+<meta name="description" content="How often third attempts in powerlifting were good lifts, by jump size, from public OpenPowerlifting results.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data/third-attempts.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="main.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#result">Skip to the result</a>
+<main class="stage" id="stage">
+  <div class="top">
+    <h1>Third Attempts: how big a jump pays off?</h1>
+    <nav aria-label="Pages">
+      <a href="data-quality/">Data quality</a>
+      <a href="releases/">Release changes</a>
+      <button type="button" id="theme">Light theme</button>
+    </nav>
+  </div>
+
+  <fieldset class="lifts" id="lifts">
+    <legend class="hidden">Lift</legend>
+    <label><input type="radio" name="lift" value="squat" checked><span>Squat</span></label>
+    <label><input type="radio" name="lift" value="bench"><span>Bench press</span></label>
+    <label><input type="radio" name="lift" value="deadlift"><span>Deadlift</span></label>
+  </fieldset>
+
+  <div class="result" id="result" aria-live="polite">
+    <p class="sentence" id="sentence"></p>
+    <p class="detail" id="detail"></p>
+  </div>
+
+  <fieldset class="wall" id="wall">
+    <legend class="hidden">Weight added for the third attempt</legend>
+    <p class="key">Good lifts of 100, then kilograms added, then number of attempts. <span id="chalk-note"></span></p>
+  </fieldset>
+
+  <form class="card" id="filters">
+    <label for="second">Second attempt</label>
+    <select id="second"><option value="made">made</option><option value="missed">missed</option></select>
+    <label for="sex">Lifters</label>
+    <select id="sex"><option value="All">everybody</option><option value="M">men</option><option value="F">women</option></select>
+    <label for="weight-class">Weight class</label>
+    <select id="weight-class"></select>
+    <label for="equipment">Equipment</label>
+    <select id="equipment">
+      <option value="All">all</option>
+      <option value="Raw">raw</option>
+      <option value="Wraps">raw with knee wraps</option>
+      <option value="Single-ply">single-ply</option>
+      <option value="Multi-ply">multi-ply</option>
+    </select>
+  </form>
+
+  <p class="caution">Lifters choose the jump after they feel the second attempt. So this shows what happened, not what a jump does to your chances.</p>
+</main>
+
+<section class="part">
+  <h2>How to read the wall</h2>
+  <div>
+    <p>Each column is 100 third attempts with the same jump. A white light is a good lift. A small red light is a miss.</p>
+    <p>The discs under a column are what goes on each side of the bar for its largest jump. The last column shows the first jump over its limit.</p>
+  </div>
+</section>
+
+<section class="part">
+  <h2>The numbers</h2>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="numbers-caption">
+    <table>
+      <caption id="numbers-caption"></caption>
+      <thead><tr><th scope="col">Weight added</th><th scope="col">Attempts</th><th scope="col">Good</th><th scope="col">Share</th><th scope="col">95% interval</th></tr></thead>
+      <tbody id="numbers"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="part">
+  <h2>What this cannot tell you</h2>
+  <div class="prose">
+    <p>These are past attempts by many lifters. They do not say what would have happened with a different jump. An easy second attempt often leads to a big jump, and also to a better third. The data has no record of how hard the second was.</p>
+    <p>Ten kilograms is a small step on a 300 kg squat and a large one on a 60 kg bench press. Take care when you compare groups, above all with everybody together.</p>
+    <p>Many federations publish only the best lift, so their attempts are missing. The <a href="data-quality/">data quality page</a> shows which ones. Lifters who skipped the third attempt are not counted.</p>
+    <p>The 95% interval covers chance only. It treats every attempt as independent, but the same lifters appear many times. In two groups we checked, the real uncertainty was 2% and 10% larger.</p>
+    <p>Weight classes are the current IPF classes, worked out from bodyweight. The class a lifter entered may have been different.</p>
+  </div>
+</section>
+
+<footer class="part">
+  <h2>Source</h2>
+  <div class="prose">
+    <p><span id="source"></span> This page uses data from the OpenPowerlifting project, <a href="https://www.openpowerlifting.org">https://www.openpowerlifting.org</a>. You may download a copy of the data at <a href="https://gitlab.com/openpowerlifting/opl-data">https://gitlab.com/openpowerlifting/opl-data</a>. This is an independent project and is not run by OpenPowerlifting.</p>
+  </div>
+</footer>
+<noscript><p class="part">This page needs JavaScript to show the numbers.</p></noscript>
+</body>
+</html>

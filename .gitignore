@@ -24,9 +24,6 @@ __pycache__/
 /transform/.user.yml
 /logs/
 
-# Evidence site
-/site/node_modules/
-/site/.evidence/
-/site/build/
+# Written by pipeline/export.py
 /site/data/
 /.claude/

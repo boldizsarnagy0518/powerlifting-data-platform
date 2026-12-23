@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Data quality | Third Attempts</title>
+<meta name="description" content="Which federations report attempts, what is missing and which checks passed.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'">
+<link rel="icon" href="../icon.svg">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<script src="../theme.js"></script>
+<script src="page.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header class="top">
+  <a href="../">Third Attempts: how big a jump pays off?</a>
+  <nav aria-label="Pages">
+    <a href="./" aria-current="page">Data quality</a>
+    <a href="../releases/">Release changes</a>
+    <button type="button" id="theme">Light theme</button>
+  </nav>
+</header>
+<main id="content">
+
+<section class="part">
+  <h1>Data quality</h1>
+  <p>What the results on this site are built from, and what is missing.</p>
+</section>
+
+<section class="part">
+  <h2>Which lifts are used</h2>
+  <div>
+    <p>Each result has up to three lifts. A lift is used when the second and third attempts are both known. A lift that fits more than one reason is counted under the first one that applies.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Which lifts are used">
+      <table>
+        <thead><tr><th scope="col">Status</th><th scope="col">Lifts</th><th scope="col">Share</th></tr></thead>
+        <tbody id="exclusions"></tbody>
+      </table>
+    </div>
+    <p>“Same lifts listed twice” is mostly lifters who entered two divisions at one meet. Their lifts happened once, so they count once.</p>
+    <p id="group-sizes"></p>
+  </div>
+</section>
+
+<section class="part">
+  <h2>Who reports attempts, by year</h2>
+  <div>
+    <p>Share of lifts with at least one reported attempt, all federations together, since 2000.</p>
+    <svg id="year-chart" class="year-chart" viewBox="0 0 640 262" role="img" aria-label="Line chart. The table below has the same numbers."></svg>
+    <details>
+      <summary>Show the numbers by year</summary>
+      <table>
+        <thead><tr><th scope="col">Year</th><th scope="col">Lifts</th><th scope="col">Attempts reported</th></tr></thead>
+        <tbody id="years"></tbody>
+      </table>
+    </details>
+  </div>
+</section>
+
+<section class="part">
+  <h2>Who reports attempts, by federation</h2>
+  <div>
+    <form class="card" id="federation-filters">
+      <label for="year">Year</label>
+      <select id="year"><option value="All">all years</option></select>
+      <label for="search">Federation</label>
+      <input id="search" type="search" autocomplete="off" placeholder="type a name">
+    </form>
+    <p id="federation-count" role="status"></p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Attempts reported by federation">
+      <table>
+        <thead><tr><th scope="col">Federation</th><th scope="col">Lifts</th><th scope="col">Attempts reported</th></tr></thead>
+        <tbody id="federations"></tbody>
+      </table>
+    </div>
+    <button type="button" class="more" id="show-all">Show all federations</button>
+  </div>
+</section>
+
+<section class="part">
+  <h2>Missing values</h2>
+  <div>
+    <p>Share of result rows where a column is empty. An empty total is normal when a lifter was disqualified.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Missing values">
+      <table>
+        <thead><tr><th scope="col">Column</th><th scope="col">Empty rows</th><th scope="col">Share</th></tr></thead>
+        <tbody id="missing-values"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <h2>Checks</h2>
+  <div>
+    <p id="check-count"></p>
+    <details>
+      <summary>Show every check</summary>
+      <table class="wrap">
+        <thead><tr><th scope="col">Check</th><th scope="col">Type</th><th scope="col">Result</th></tr></thead>
+        <tbody id="checks"></tbody>
+      </table>
+    </details>
+  </div>
+</section>
+</main>
+<noscript><p class="part">This page needs JavaScript to show the numbers.</p></noscript>
+</body>
+</html>

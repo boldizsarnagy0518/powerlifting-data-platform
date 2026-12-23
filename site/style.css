@@ -1,0 +1,198 @@
+@font-face {
+  font-family: Archivo;
+  src: url("fonts/archivo.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 100% 112%;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --floor: #2c2f2f;
+  --text: #f0eee8;
+  --quiet: #b2b6b3;
+  --line: #5c6261;
+  --good: #fbf9f2;
+  --good-edge: #fbf9f2;
+  --miss: #f64a3e;
+  --iron: #a7adab;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --floor: #d9dddb;
+  --text: #1c2020;
+  --quiet: #474e4c;
+  --line: #8b9390;
+  --good: #ffffff;
+  --good-edge: #1c2020;
+  --miss: #cf1f17;
+  --iron: #59615f;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  background: var(--floor);
+  color: var(--text);
+  font: 400 1.0625rem/1.5 Archivo, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+}
+
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+button, select { font: inherit; color: inherit; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+
+:focus-visible, label:has(:focus-visible) { outline: 3px solid var(--text); outline-offset: 4px; }
+label input:focus-visible { outline: none; }
+
+/* Hidden for the eye, still there for the keyboard and screen readers. */
+.hidden, label input[type="radio"] {
+  position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%);
+}
+.skip { position: absolute; left: -99rem; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 1; background: var(--floor); padding: 0.5rem; }
+
+/* ---------- First screen: words and wall */
+
+.stage {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1rem;
+}
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; }
+.top, .top a, .top button { color: var(--quiet); font-size: 0.9375rem; }
+h1 { font-size: inherit; font-weight: 400; color: var(--text); }
+nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+nav a, nav button { min-height: 2.75rem; display: flex; align-items: center; }
+nav button { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline 1px; text-underline-offset: 0.2em; }
+nav a:hover, nav button:hover { color: var(--text); }
+nav [aria-current] { color: var(--text); text-decoration: none; }
+
+.lifts { display: flex; gap: 1.5rem; font-size: 1.125rem; }
+.lifts label { position: relative; min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; color: var(--quiet); }
+.lifts span { border-bottom: 3px solid transparent; }
+.lifts :checked + span { color: var(--text); border-color: var(--text); }
+.lifts label:hover { color: var(--text); }
+
+.sentence {
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  font-weight: 640;
+  font-stretch: 112%;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.detail { margin-top: 0.75rem; color: var(--quiet); max-width: 34rem; }
+.caution { max-width: 34rem; }
+
+.wall {
+  /* The size of one light with its gap. Six columns fill the width, fewer do not get bigger. */
+  --slots: max(var(--columns), 6);
+  --light: min(calc((100vw - 2rem) / var(--slots) / 4 - 0.12rem), 1.6rem);
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  align-items: start;
+}
+.key { grid-column: 1 / -1; margin-top: 0.75rem; text-align: center; color: var(--quiet); font-size: 0.8125rem; }
+.column { position: relative; width: 100%; display: grid; justify-items: center; text-align: center; cursor: pointer; }
+.lights { width: calc(4 * var(--light)); height: calc(25 * var(--light)); overflow: visible; }
+
+/* The lights switch at once, like at a meet. The misses are also smaller, for people who
+   cannot tell the colours apart. */
+circle { transform-box: fill-box; transform-origin: center; }
+.white { fill: var(--good); stroke: var(--good-edge); stroke-width: 0.06; }
+.red { fill: var(--miss); transform: scale(0.6); }
+.off { fill: none; stroke: var(--line); stroke-width: 0.05; }
+.column:not(:has(:checked)) .lights { opacity: 0.88; }
+.chalk { stroke: var(--text); stroke-width: 0.14; visibility: hidden; }
+.chalk.on { visibility: visible; }
+
+/* The end of a bar, with the discs that the jump adds on that side. */
+.bar { height: 3.5rem; margin: 0.5rem 0 0.25rem; display: flex; gap: 2px; align-items: center; justify-content: center; position: relative; }
+.bar::before { content: ""; position: absolute; inset: calc(50% - 2px) -0.9rem auto -0.3rem; height: 4px; background: var(--iron); }
+.bar i { position: relative; width: 0.5rem; background: var(--iron); outline: 2px solid var(--floor); }
+.bar [data-disc="1.25"] { height: 1.1rem; width: 0.35rem; }
+.bar [data-disc="2.5"] { height: 1.5rem; width: 0.4rem; }
+.bar [data-disc="5"] { height: 2.2rem; }
+.bar [data-disc="10"] { height: 3.3rem; }
+.column:has(:checked) .bar i, .column:has(:checked) .bar::before { background: var(--text); }
+.column:has(:checked) .jump { text-decoration: underline 3px; text-underline-offset: 0.4em; }
+
+.good { font-size: 1.375rem; font-weight: 640; line-height: 1.2; }
+.jump { font-size: 0.8125rem; line-height: 1.25; }
+.attempts { margin-top: 0.4rem; font-size: 0.75rem; color: var(--quiet); }
+.column:not(:has(:checked)) .good, .column:not(:has(:checked)) .jump { color: var(--quiet); }
+
+/* Ruled lines, like the card a coach hands in for the next attempt. */
+.card { display: grid; grid-template-columns: auto 1fr; max-width: 34rem; }
+.card label, .card select, .card input { min-height: 2.75rem; border: 0; border-bottom: 1px solid var(--line); }
+.card label { display: flex; align-items: center; padding-right: 1.5rem; color: var(--quiet); }
+.card select, .card input { width: 100%; background: transparent; border-radius: 0; font: inherit; color: inherit; }
+.card select { cursor: pointer; }
+.card input::placeholder { color: var(--quiet); opacity: 1; }
+.card select:disabled { color: var(--quiet); opacity: 1; cursor: default; }
+.card option { background: var(--floor); color: var(--text); }
+
+/* ---------- The quiet parts */
+
+.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding: 2.5rem 1rem 0; }
+.part:last-of-type { padding-bottom: 3rem; }
+h2 { font-size: 1.25rem; font-weight: 640; line-height: 1.25; }
+.prose, .part > p, .part > div > p { max-width: 40rem; }
+.part > div > * + * { margin-top: 1rem; }
+.prose a { overflow-wrap: anywhere; }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; max-width: 52rem; }
+caption { text-align: left; color: var(--quiet); padding-bottom: 0.5rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 0.5rem 0 0.5rem 1rem; text-align: right; white-space: nowrap; font-weight: 400; }
+th:first-child { text-align: left; padding-left: 0; white-space: normal; }
+thead th { color: var(--quiet); vertical-align: bottom; }
+
+.wrap th:first-child { overflow-wrap: anywhere; }
+
+/* ---------- Data quality and release pages */
+
+header.top { padding: 1rem 1rem 0; }
+header.top > a { min-height: 2.75rem; display: flex; align-items: center; color: var(--text); text-decoration: none; }
+header.top > a:hover { text-decoration: underline 1px; }
+.part h1 { font-size: 1.75rem; font-weight: 640; font-stretch: 112%; line-height: 1.1; }
+summary, .more { min-height: 2.75rem; padding: 0.6rem 0; cursor: pointer; text-decoration: underline 1px; text-underline-offset: 0.2em; }
+.more { background: none; border: 0; }
+.year-chart { display: block; width: 100%; max-width: 52rem; }
+.year-chart text { fill: var(--quiet); font-size: 13px; }
+.year-chart .grid { stroke: var(--line); stroke-width: 1; }
+.year-chart .line { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+
+@media (max-width: 40rem) {
+  table { font-size: 0.9375rem; }
+  th, td { padding-left: 0.6rem; }
+  #numbers td:last-child { white-space: normal; }
+  .year-chart text { font-size: 26px; }
+  .year-chart text.minor { display: none; }
+}
+
+@media (min-width: 62rem) {
+  header.top { padding: 1.5rem 3vw 0; }
+  .stage {
+    min-height: min(100svh, 62rem);
+    grid-template: "top wall" auto "lifts wall" auto "result wall" 1fr "caution wall" auto "card wall" auto / minmax(20rem, 34%) 1fr;
+    column-gap: 4vw;
+    padding: 1.5rem 3vw 1.5rem 3vw;
+  }
+  .stage .top { grid-area: top; flex-direction: column; }
+  .lifts { grid-area: lifts; }
+  .result { grid-area: result; }
+  .caution { grid-area: caution; }
+  .card { grid-area: card; }
+  .wall { --light: min(calc((100svh - 14.5rem) / 25), calc(12.3vw / var(--slots))); grid-area: wall; }
+  .sentence { font-size: clamp(2.25rem, 3.9vw, 4rem); }
+  .good { font-size: 2rem; }
+  .jump { font-size: 1rem; }
+  .attempts { font-size: 0.875rem; }
+  .part { grid-template-columns: minmax(20rem, 34%) minmax(0, 1fr); column-gap: 4vw; padding: 4.5rem 3vw 0; }
+}
