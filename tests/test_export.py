@@ -6,22 +6,50 @@ import pytest
 from pipeline import export
 
 
-def write_run(tmp_path, command="build", model_status="success", test_status="pass", skip=None):
-    """Write a small run_results.json like the one dbt leaves behind."""
+def write_run(
+    tmp_path,
+    command="build",
+    model_status="success",
+    test_status="pass",
+    skip=None,
+    not_run=None,
+    manifest_run="run 1",
+):
+    """Write a small run_results.json and manifest.json like the ones dbt leaves behind."""
     results = [
         {"unique_id": f"model.third_attempts.{table}", "status": model_status}
         for table in export.PUBLIC_TABLES
         if table != skip
     ]
     results.append({"unique_id": "test.third_attempts.some_check.abc123", "status": test_status})
+    results.append({"unique_id": "unit_test.third_attempts.some_model.jumps", "status": "pass"})
+    kinds = {"model": "model", "test": "test", "unit_test": "unit_test"}
+    known = {
+        r["unique_id"]: {"resource_type": kinds[r["unique_id"].split(".")[0]]} for r in results
+    }
+    manifest = {
+        "metadata": {"invocation_id": manifest_run},
+        "nodes": {key: node for key, node in known.items() if node["resource_type"] != "unit_test"},
+        "unit_tests": {
+            k: node for k, node in known.items() if node["resource_type"] == "unit_test"
+        },
+    }
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest))
+
+    run = {
+        "metadata": {"invocation_id": "run 1"},
+        "args": {"which": command},
+        "results": [r for r in results if r["unique_id"] != not_run],
+    }
     file = tmp_path / "run_results.json"
-    file.write_text(json.dumps({"args": {"which": command}, "results": results}))
+    file.write_text(json.dumps(run))
     return file
 
 
 def test_a_green_build_gives_the_list_of_checks(tmp_path):
     assert export.read_dbt_results(write_run(tmp_path)) == [
-        {"test_name": "some_check", "test_type": "data test", "status": "pass"}
+        {"test_name": "some_check", "test_type": "data test", "status": "pass"},
+        {"test_name": "some_model", "test_type": "unit test", "status": "pass"},
     ]
 
 
@@ -34,6 +62,10 @@ def test_a_green_build_gives_the_list_of_checks(tmp_path):
         ({"model_status": "skipped"}, "did not pass"),
         ({"command": "test"}, "not 'dbt build'"),
         ({"skip": "mart_exclusions"}, "Not built.*mart_exclusions"),
+        # Everything in the results is green, but the project has a test that is not among them.
+        ({"not_run": "test.third_attempts.some_check.abc123"}, "did not run.*some_check"),
+        ({"not_run": "unit_test.third_attempts.some_model.jumps"}, "did not run.*jumps"),
+        ({"manifest_run": "run 2"}, "another dbt command"),
     ],
 )
 def test_anything_else_is_refused(tmp_path, changes, message):

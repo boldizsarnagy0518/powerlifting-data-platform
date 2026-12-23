@@ -89,8 +89,7 @@ def run_pipeline(workspace, monkeypatch):
             *("--project-dir", "transform", "--profiles-dir", "transform"),
             *("--target-path", str(target_dir), "--log-path", str(workspace / "logs")),
             # The fixtures are far too small for the rules about the full data.
-            *("--exclude", "tag:full_data"),
-            *("--vars", json.dumps({"min_group_size": 1})),
+            *("--vars", json.dumps({"min_group_size": 1, "full_data": False})),
         ]
         succeeded = dbtRunner().invoke(command).success
         # dbt keeps the database file open, which would block the next step.

@@ -9,6 +9,8 @@ flags:
 vars:
   # Groups with fewer third attempts than this are not published.
   min_group_size: 200
+  # False only in tests/conftest.py. It switches off the tests about the size of the full data.
+  full_data: true
 
 models:
   third_attempts:

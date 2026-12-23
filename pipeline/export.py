@@ -34,8 +34,13 @@ class ExportError(Exception):
 def read_dbt_results(results_file: Path) -> list[dict]:
     """Return one row per dbt test. Stop if the last build was incomplete or not all green."""
     run = json.loads(results_file.read_text(encoding="utf-8"))
+    # dbt writes the manifest next to the results. It lists every model and test of the project.
+    manifest_file = results_file.with_name("manifest.json")
+    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
     if run["args"]["which"] != "build":
         raise ExportError("The last dbt command was not 'dbt build'")
+    if run["metadata"]["invocation_id"] != manifest["metadata"]["invocation_id"]:
+        raise ExportError("The manifest is from another dbt command, run dbt build again")
 
     # unique_id looks like "model.third_attempts.mart_exclusions"
     results = [
@@ -55,6 +60,12 @@ def read_dbt_results(results_file: Path) -> list[dict]:
     not_built = [table for table in PUBLIC_TABLES if table not in built]
     if not_built:
         raise ExportError(f"Not built in the last dbt run: {not_built}")
+
+    # A build with --select or --exclude is green too, but it did not check everything.
+    expected = manifest["nodes"].keys() | manifest["unit_tests"].keys()
+    not_run = sorted(expected - {result["unique_id"] for result in run["results"]})
+    if not_run:
+        raise ExportError(f"Models or tests that did not run: {not_run}")
 
     test_kinds = {"test": "data test", "unit_test": "unit test"}
     return [

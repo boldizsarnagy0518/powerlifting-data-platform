@@ -85,7 +85,8 @@ message instead of reporting 4 million changes.
 ## 7. The last good version is protected in three places
 
 1. `ingest.py` replaces the current file only after the zip, columns, types, dates and row count passed.
-2. `export.py` replaces the page data only when a full `dbt build` had no failed or skipped step.
+2. `export.py` replaces the page data only when a full `dbt build` had no failed or skipped step and every
+   test in dbt's manifest really ran.
 3. The workflow publishes only when the whole build job passed.
 
 `release_log.csv` lists only releases that got through. New releases are compared with its last line: they
