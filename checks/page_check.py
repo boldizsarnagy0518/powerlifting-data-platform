@@ -57,6 +57,21 @@ views => views.map(([lift, second, sex, weightClass, equipment]) => {
     };
 })
 """
+# Tables, and boxes around them, that are wider than the space they have.
+READ_WIDE_TABLES = """
+() => {
+    document.querySelectorAll("details").forEach((details) => { details.open = true; });
+    const wide = [...document.querySelectorAll("table")].filter((table) => {
+        const box = table.parentElement;
+        return table.offsetWidth > box.clientWidth || box.scrollWidth > box.clientWidth;
+    });
+    const page = document.documentElement;
+    return [
+        ...wide.map((table) => table.querySelector("tbody").id),
+        ...(page.scrollWidth > page.clientWidth ? ["the whole page"] : []),
+    ];
+}
+"""
 READ_TABLE = "rows => rows.map(tr => [...tr.children].map(cell => cell.textContent))"
 
 
@@ -299,6 +314,12 @@ def compare_page_with_marts() -> Comparison:
                 page.on("request", lambda request, found=requests: found.append(request.url))
                 page.goto(address + path, wait_until="networkidle")
                 check(page, connection, result)
+                page.set_viewport_size({"width": 320, "height": 700})
+                for lift in page.locator("#lifts label").all() or [None]:
+                    if lift:
+                        lift.click()
+                    wide = page.evaluate(READ_WIDE_TABLES)
+                    result.same(f"Too wide for 320 px on /{path}", wide, [])
                 outside = [url for url in requests if not url.startswith(address)]
                 result.same(f"Browser messages on /{path}", problems, [])
                 result.same(f"Requests to other sites on /{path}", outside, [])
