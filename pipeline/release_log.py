@@ -3,12 +3,13 @@
 import csv
 from pathlib import Path
 
-from pipeline.release_check import COUNT_FIELDS, RATE_FIELDS
+from pipeline.release_check import COUNT_FIELDS, EXCLUSION_FIELDS, RATE_FIELDS
 
 FIELDS = [
     *("release_id", "release_date", "revision", "sha256", "size_bytes"),
     *COUNT_FIELDS,
     *RATE_FIELDS,
+    *EXCLUSION_FIELDS,
 ]
 
 

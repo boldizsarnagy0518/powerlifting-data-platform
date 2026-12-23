@@ -93,11 +93,15 @@ message instead of reporting 4 million changes.
 3. The workflow publishes only when the whole build job passed.
 
 `release_log.csv` lists only releases that got through. New releases are compared with its last line: they
-may not be older, and the export stops when the number of rows or usable pairs or the success rate of one of the six
-largest groups moved too much. The limits are in `pipeline/release_check.py`. The busiest week since 2023 used
-about a quarter of the growth limit and a sixth of the rate limit. Only one real release was available, so the
-weekly changes were rebuilt from the meet dates. They leave out old meets that are added later. If a strong change
-is real, `new_baseline` in the workflow accepts it.
+may not be older, and the export stops when the number of rows or usable pairs, the success rate of one of the six
+largest groups or the number of lifts left out for any reason moved too much. The limits are in
+`pipeline/release_check.py`. The busiest week since 2023 used about a quarter of the limits for growth and for the
+exclusion reasons, and a sixth of the limit for rates. Only one real release was available, so the weekly changes were
+rebuilt from the meet dates. They leave out old meets that are added later. If a strong change is real, `new_baseline`
+in the workflow accepts it.
+
+Impossible attempts, such as 0 kg, have a fixed limit of 50 per kind. `new_baseline` does not switch that off, and it
+does not switch off any check of the file or any dbt test.
 
 ## 8. A hand-written page instead of Evidence
 

@@ -1,8 +1,10 @@
 """Runs the pipeline on invented results and checks what ends up in the marts."""
 
 import duckdb
+import pytest
 
-from pipeline import config
+from pipeline import config, export, release_check
+from pipeline.release_check import SuspiciousChangeError
 from tests.conftest import result
 
 
@@ -11,7 +13,7 @@ def fetch(query: str) -> list[tuple]:
         return connection.execute(query).fetchall()
 
 
-def test_zero_weight_attempts_are_left_out_and_counted(run_pipeline):
+def test_zero_weight_attempts_are_left_out_and_counted(run_pipeline, monkeypatch):
     rows = [
         result("Test Lifter 1"),
         # Without the rule, a second attempt of 0 kg would be a miss with a jump of 200 kg.
@@ -26,6 +28,13 @@ def test_zero_weight_attempts_are_left_out_and_counted(run_pipeline):
         ("squat", "zero-weight attempt", 3),
     ]
     assert fetch("select sum(attempts) from mart_third_attempt_success where sex = 'All'") == [(2,)]
+
+    # Too many of them stop the release, even when somebody asked for a new baseline.
+    monkeypatch.setattr(release_check, "MAX_DATA_ERRORS", 2)
+    monkeypatch.setenv("NEW_BASELINE", "true")
+    with pytest.raises(SuspiciousChangeError, match="3 lifts with 'zero-weight attempt'"):
+        export.main()
+    assert not config.SITE_DATA_DIR.exists()
 
 
 def test_duplicates_do_not_depend_on_the_order_of_the_file(run_pipeline):

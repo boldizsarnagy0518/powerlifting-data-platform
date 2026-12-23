@@ -114,6 +114,7 @@ def main() -> None:
             raise ExportError(f"The warehouse holds {built_release}, run dbt build again")
 
         numbers = release_check.measure(connection, manifest["row_count"])
+        release_check.check_data_errors(numbers)
         log = read_log(config.RELEASE_LOG)
         if release_check.is_new_baseline():
             print("NEW_BASELINE is set, so the release is not compared with the last one.")
