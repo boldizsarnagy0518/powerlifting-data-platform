@@ -41,8 +41,9 @@ this order in `transform/models/intermediate/int_attempt_checks.sql`:
    counts. This is checked last, so a listing that is left out for another reason never replaces a good one.
 
 When the listings name different equipment, the least supportive one counts: Raw, Wraps, Single-ply, Multi-ply, and
-then the two rare categories. Raw lifts are allowed in every category, but supported lifts are not allowed in Raw. If
-only the bodyweight differs, the lowest one counts. The order of the lines in the file never matters.
+then the two rare categories. **This is our own assumption, not a rule of OpenPowerlifting.** The file does not say what
+the lifter wore. We assume that a lift listed as raw was done raw, because support is not allowed there. If only the
+bodyweight differs, the lowest one counts, which is also our choice. The order of the lines in the file never matters.
 
 **Other disqualified lifters (`DQ`) stay in.** Most of them missed all attempts at one lift. Without them the
 success rates would look too good, above all after a missed second. **Confirmed 3**

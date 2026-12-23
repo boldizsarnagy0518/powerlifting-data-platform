@@ -25,7 +25,8 @@ changing the design (most filter combinations would have been empty).
 
 A lifter who enters two divisions at one meet has two rows with the same lifts. That is 339,111 lifts, or
 3.5%. Lifts with the same lifter, meet, lift and first three attempts are counted once. Listings that cannot
-be used are left out first. From the rest, the one with the least supportive equipment is kept.
+be used are left out first. From the rest, the one with the least supportive equipment is kept. This is
+our own assumption and not a rule of OpenPowerlifting.
 
 *Rejected:* removing only fully identical rows (this leaves most duplicates in), and keeping one row per
 lifter and meet (this would lose real second entries with different attempts), and keeping the first line in

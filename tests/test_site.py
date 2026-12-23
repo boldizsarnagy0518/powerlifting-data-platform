@@ -25,3 +25,13 @@ def test_the_releases_page_calls_its_counts_estimates():
     parts = "name, date, meet, event, equipment or division"
     assert f"a corrected {parts} appears as one removed and one added result" in page
     assert "the counts are estimates" in page
+
+
+def test_the_duplicate_rule_is_called_our_own_assumption():
+    # OpenPowerlifting has no such rule, so nobody may read it as theirs.
+    page = read("site/data-quality/index.html")
+    assert "we count the least supportive one. That is our own assumption" in page
+    assert "not a rule of OpenPowerlifting" in page
+    assert "**This is our own assumption, not a rule of OpenPowerlifting" in read(
+        "docs/DOMAIN_RULES.md"
+    )
