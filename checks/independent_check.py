@@ -69,6 +69,7 @@ def success_of_group(raw: pl.DataFrame, group: dict) -> tuple[int, int]:
     first, second, third = (f"{group['lift']}{n}Kg" for n in (1, 2, 3))
     pairs = (
         raw.filter(pl.col(second).is_not_null(), pl.col(third).is_not_null())
+        .filter(~pl.any_horizontal(pl.col(first, second, third) == 0))
         # Lifts listed for a second division happened only once.
         .unique(subset=[*LISTED_ONCE, first, second, third], keep="first", maintain_order=True)
         .filter(pl.col("Place") != "DD", pl.col("Sanctioned") != "No")

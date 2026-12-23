@@ -32,6 +32,8 @@ select
     lift_results.attempt_3_kg,
     -- The order matters: a row gets the first reason that fits.
     case
+        when has_zero_weight
+            then 'zero-weight attempt'
         when coalesce(attempt_1_kg, attempt_2_kg, attempt_3_kg) is null
             then 'attempts not reported'
         when attempt_2_kg is null or attempt_3_kg is null

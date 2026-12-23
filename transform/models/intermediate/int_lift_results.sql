@@ -24,12 +24,14 @@ select
     {{ lift }}_2_kg as attempt_2_kg,
     {{ lift }}_3_kg as attempt_3_kg,
     {{ lift }}_4_kg as attempt_4_kg,
-    {{ lift }}_best_kg as best_kg
+    {{ lift }}_best_kg as best_kg,
+    {{ lift }}_has_zero as has_zero_weight
 
 from {{ ref('stg_opl__results') }}
 where coalesce(
     {{ lift }}_1_kg, {{ lift }}_2_kg, {{ lift }}_3_kg, {{ lift }}_4_kg, {{ lift }}_best_kg
 ) is not null
+    or {{ lift }}_has_zero
 
 {% if not loop.last %}union all{% endif %}
 

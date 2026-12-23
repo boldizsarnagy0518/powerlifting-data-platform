@@ -14,6 +14,10 @@ models:
       - name: result_id
         description: Row number in the raw CSV. Data line 1 is the first line after the header.
         data_tests: [not_null, unique]
+      - name: squat_has_zero
+        description: >
+          True when one of the four squat attempts was 0 kg in the file. The same column exists for
+          the other two lifts.
       - name: sex
         description: M, F or Mx (a gender-neutral category).
         data_tests:

@@ -56,6 +56,8 @@ def expected_group(row: dict, lift: str) -> tuple | None:
     if not second_text or not third_text:
         return None
     second, third = Decimal(second_text), Decimal(third_text)
+    if second == 0 or third == 0:
+        return None
     jump = abs(third) - abs(second)
 
     limits = CLASS_LIMITS.get(row["Sex"])

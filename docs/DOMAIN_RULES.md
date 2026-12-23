@@ -28,14 +28,16 @@ Other federations have their own rules, so the IPF book explains the data but do
 A lift is used when the second and third attempts are both known. It is left out for these reasons, checked in
 this order in `transform/models/intermediate/int_attempt_checks.sql`:
 
-1. **No attempts reported.** Only the best lift is known, so there is no jump to measure.
-2. **Second or third attempt missing.** This includes lifters who passed the third attempt. The file cannot tell
+1. **Zero-weight attempt.** Nobody attempts 0 kg, so this is a data error. The release of
+   19 December 2026 has none.
+2. **No attempts reported.** Only the best lift is known, so there is no jump to measure.
+3. **Second or third attempt missing.** This includes lifters who passed the third attempt. The file cannot tell
    a pass from a missing number.
-3. **Doping disqualification (`DD`).** The result was cancelled. **Confirmed 1**
-4. **Unsanctioned meet.** OpenPowerlifting does not use these for rankings or records either. **Confirmed 2**
-5. **Same lifts listed twice.** Usually a lifter who entered two divisions. The lifts happened once.
-6. **Third lighter than second.** Not allowed in competition, so this is a data error (16 lifts).
-7. **No increase after a made second.** Also not allowed, so a data error (6 lifts).
+4. **Doping disqualification (`DD`).** The result was cancelled. **Confirmed 1**
+5. **Unsanctioned meet.** OpenPowerlifting does not use these for rankings or records either. **Confirmed 2**
+6. **Same lifts listed twice.** Usually a lifter who entered two divisions. The lifts happened once.
+7. **Third lighter than second.** Not allowed in competition, so this is a data error (16 lifts).
+8. **No increase after a made second.** Also not allowed, so a data error (6 lifts).
 
 **Other disqualified lifters (`DQ`) stay in.** Most of them missed all attempts at one lift. Without them the
 success rates would look too good, above all after a missed second. **Confirmed 3**
