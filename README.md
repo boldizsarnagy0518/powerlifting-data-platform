@@ -35,15 +35,16 @@ flowchart LR
     B --> D[dbt + DuckDB<br>staging, intermediate, marts, tests]
     C --> D
     D --> E[export.py<br>only if all tests passed]
-    E --> F[Evidence<br>static page]
+    E --> F[page_check.py<br>every number on the page]
+    F --> G[site/<br>static page]
 ```
 
 | Folder | Content |
 |---|---|
 | `pipeline/` | Python steps: download and validate, fingerprint, export |
 | `transform/` | dbt project: models, tests, unit tests, seeds |
-| `checks/` | Independent recalculation with Polars, and a trace of 10 random results |
-| `site/` | Evidence pages |
+| `checks/` | Independent recalculation with Polars, a trace of 10 random results, and a comparison of the finished page with the marts |
+| `site/` | The page: plain HTML, CSS and JavaScript, without a framework or a build step |
 | `tests/` | pytest, with invented data only |
 | `.github/workflows/` | Tests on every push, and the weekly release |
 
@@ -52,7 +53,7 @@ opened. More detail: [design decisions](docs/DECISIONS.md) and [powerlifting rul
 
 ## Run it locally
 
-You need [uv](https://docs.astral.sh/uv/), Node.js 20, 22 or 24 and about 3 GB of free disk space. The commands are for
+You need [uv](https://docs.astral.sh/uv/), Chrome or Edge for the page tests, and about 3 GB of free disk space. The commands are for
 PowerShell.
 
 ```powershell
@@ -73,20 +74,17 @@ uv run python -m pipeline.export
 Open the page:
 
 ```powershell
-cd site
-npm ci
-$env:SEND_ANONYMOUS_USAGE_STATS = "no"
-npm run sources
-npm run dev
+uv run python -m http.server 8000 --directory site
 ```
 
-It opens at <http://localhost:3000/powerlifting-data-platform>. Run the checks from the project folder:
+It is at <http://localhost:8000>. Stop the server with Ctrl+C. Run the checks from the project folder:
 
 ```powershell
 uv run pytest
 uv run ruff check .
 uv run python -m checks.independent_check
 uv run python -m checks.trace_results
+uv run python -m checks.page_check
 ```
 
 ## Limits
@@ -96,7 +94,7 @@ uv run python -m checks.trace_results
 - Weight classes are worked out from bodyweight, so they can differ from the class a lifter entered.
 - The intervals treat attempts as independent, although many lifters appear more than once.
 - The release comparison has no stable ID to work with. A corrected name counts as one removed and one added result.
-- The page uses the older npm version of Evidence, because the new one cannot build a static site.
+- The wall shows whole lights out of 100, so 65.4% and 64.6% look the same. The exact rates are in the text and the table.
 
 ## Weekly workflow
 
@@ -116,6 +114,9 @@ rules, and I accepted them as a coach.
 This page uses data from the OpenPowerlifting project, <https://www.openpowerlifting.org>. You may download a copy of the
 data at <https://gitlab.com/openpowerlifting/opl-data>. The data is in the public domain. This project is independent
 and is not run by OpenPowerlifting.
+
+The page uses the font [Archivo](https://github.com/Omnibus-Type/Archivo) under the SIL Open Font License 1.1. The
+file holds only the characters that the page needs. The licence is in [site/fonts/OFL.txt](site/fonts/OFL.txt).
 
 The published page and files contain no lifter names. The file kept between two releases contains only keyed hashes, and
 the key is never committed.

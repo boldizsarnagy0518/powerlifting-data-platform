@@ -92,31 +92,41 @@ message instead of reporting 4 million changes.
 `release_log.csv` lists only releases that got through. New releases are compared with its last line: they
 may not be older or lose more than 1% of the rows.
 
-## 8. Evidence: the older npm version
+## 8. A hand-written page instead of Evidence
 
-Evidence now has two products. The new command-line version needs a running server, and its documentation
-has no static export. GitHub Pages can only serve files. The older npm version (`@evidence-dev/evidence`
-40.1.8, MIT licence, last published in February 2026) builds a static site, so it is used here with fixed
-versions.
+Version 1 used the older npm version of Evidence, because the new one needs a server and GitHub Pages can only
+serve files. It worked, but it looked like every other dashboard. It also needed Node, a build step and
+hundreds of packages, and it loaded a database into the browser to show a few numbers.
 
-- Its `build:strict` command prints query errors but still reports success. `site/build-checked.mjs`
-  turns them into a failed build.
-- `npm audit` lists known problems in its dependencies (39 in December 2026). They matter for the build
-  machine and not for visitors, because the result is static files. The site takes no input and has no
-  secrets.
-- If it stops working, the page can be rebuilt with another tool, because it reads only seven small Parquet
-  files.
+Now `site/` holds plain HTML, CSS and JavaScript. `export.py` writes three small JSON files (the main one is
+about 30 kB compressed), and only when every dbt test passed. The page makes no request to another site.
 
-*Rejected:* the new Evidence version (needs a server), and writing the page by hand (more code to
-maintain, and the filters would have to be built from scratch).
+The price is that nobody else tests this code. So `checks/page_check.py` opens the finished page in a browser,
+goes through all 570 filter combinations, and compares every number with the marts in DuckDB. It does not read
+the JSON files, so it also finds mistakes in the export. The weekly workflow does not publish if it finds one.
+
+*Rejected:* keeping Evidence with its own styles (the main view would still be a chart component), and a
+framework such as Svelte (a build step for three pages).
+
+### Why a wall of lights
+
+Referees show a white light for a good lift and a red one for a miss. The page shows 100 lights for each jump
+size, so a rate becomes something to count.
+
+- The lights are filled in order from the bottom. People misjudge scattered icons
+  ([Xiong et al., 2022](https://groups.cs.umass.edu/hci-vis/wp-content/uploads/sites/33/2022/11/Investigating-Perceptual-Biases-in-Icon-Arrays.pdf)).
+- Misses are red and also smaller, so the colour is not the only sign.
+- The page opens on the most common jump in the group and not on the one with the highest rate.
+- After a change of lift or filter, lines on the wall mark the previous choice.
+
+*Rejected after working sketches:* loaded bars placed at the height of their success rate (it reads as an
+ordinary dot chart, and the height can be mistaken for lifting height), and a fan from the second attempt to
+each jump, as thick as its number of attempts (slow to read, and the main result was not the first thing seen).
 
 ## 9. Versions
 
 dbt Core 1.12.8, dbt-duckdb 1.12.0 and DuckDB 2.0.1 on Python 3.12. The dbt-duckdb 1.12.0 package itself
 names DuckDB 2.0.1 in one of its extras, and the full build passed with it. dbt v2 is not used.
-
-Evidence brings its own older DuckDB. That is fine, because the two sides only share Parquet files and
-never a DuckDB database file.
 
 ## 10. Keeping the schedule alive
 
