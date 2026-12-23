@@ -18,3 +18,10 @@ def test_the_title_gives_no_advice():
     for page in ("site/data-quality/index.html", "site/releases/index.html"):
         assert f'<a href="../">{TITLE}</a>' in read(page)
     assert read("README.md").startswith(f"# {TITLE} ")
+
+
+def test_the_releases_page_calls_its_counts_estimates():
+    page = read("site/releases/index.html")
+    parts = "name, date, meet, event, equipment or division"
+    assert f"a corrected {parts} appears as one removed and one added result" in page
+    assert "the counts are estimates" in page

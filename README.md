@@ -93,7 +93,8 @@ uv run python -m checks.page_check
 - The data does not say how hard the second attempt was. That is the main reason why the rates are not advice.
 - Weight classes are worked out from bodyweight, so they can differ from the class a lifter entered.
 - The intervals treat attempts as independent, although many lifters appear more than once.
-- The release comparison has no stable ID to work with. A corrected name counts as one removed and one added result.
+- The release comparison has no stable ID to work with. A corrected name, date, meet, event,
+  equipment or division appears as one removed and one added result, so the counts of changes are estimates.
 - The wall shows whole lights out of 100, so 65.4% and 64.6% look the same. The exact rates are in the text and the table.
 
 ## Weekly workflow
