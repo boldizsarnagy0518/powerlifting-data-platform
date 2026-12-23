@@ -1,4 +1,4 @@
-# Third Attempts: how big a jump pays off?
+# Third Attempts: success rate by jump size
 
 **[Open the live page](https://boldizsarnagy0518.github.io/powerlifting-data-platform/)**
 
