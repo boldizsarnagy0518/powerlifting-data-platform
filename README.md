@@ -1,5 +1,7 @@
 # Third Attempts: how big a jump pays off?
 
+**[Open the live page](https://boldizsarnagy0518.github.io/powerlifting-data-platform/)**
+
 A small data platform that follows the weekly releases of public [OpenPowerlifting](https://www.openpowerlifting.org)
 results. It shows how often third attempts succeed at different jump sizes, for each lift, sex, weight class and
 equipment type.
