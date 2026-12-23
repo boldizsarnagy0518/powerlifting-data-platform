@@ -68,10 +68,10 @@ def workspace(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def run_pipeline(workspace, monkeypatch):
-    """Return a function that runs all steps on a small invented release.
+def run_dbt(workspace, monkeypatch):
+    """Return a function that runs a dbt command, such as build, on the temporary folder.
 
-    It returns True when the dbt build succeeded.
+    It returns True when the command succeeded.
     """
     # Importing dbt takes several seconds, so only the end-to-end tests pay for it.
     from dbt.adapters.duckdb.connections import DuckDBConnectionManager
@@ -80,20 +80,33 @@ def run_pipeline(workspace, monkeypatch):
     target_dir = workspace / "dbt_target"
     monkeypatch.setattr(config, "DBT_RESULTS_FILE", target_dir / "run_results.json")
 
-    def run(rows: list[dict], release: str) -> bool:
-        zip_file = make_zip(workspace / "download.zip", rows, release)
-        ingest.ingest_zip(zip_file, min_rows=1)
-        fingerprint.main()
-        command = [
-            "build",
+    def run(command: str) -> bool:
+        arguments = [
+            command,
             *("--project-dir", "transform", "--profiles-dir", "transform"),
             *("--target-path", str(target_dir), "--log-path", str(workspace / "logs")),
             # The fixtures are far too small for the rules about the full data.
             *("--vars", json.dumps({"min_group_size": 1, "full_data": False})),
         ]
-        succeeded = dbtRunner().invoke(command).success
+        succeeded = dbtRunner().invoke(arguments).success
         # dbt keeps the database file open, which would block the next step.
         DuckDBConnectionManager.close_all_connections()
         return succeeded
+
+    return run
+
+
+@pytest.fixture
+def run_pipeline(workspace, run_dbt):
+    """Return a function that runs all steps on a small invented release.
+
+    It returns True when the dbt build succeeded.
+    """
+
+    def run(rows: list[dict], release: str) -> bool:
+        zip_file = make_zip(workspace / "download.zip", rows, release)
+        ingest.ingest_zip(zip_file, min_rows=1)
+        fingerprint.main()
+        return run_dbt("build")
 
     return run

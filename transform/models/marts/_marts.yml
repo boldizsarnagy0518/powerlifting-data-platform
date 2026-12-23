@@ -7,6 +7,7 @@ models:
       no filter. Groups below min_group_size are not in this table. The rates describe what
       happened, they do not show that a jump size causes success.
     data_tests:
+      - is_not_empty
       - is_true:
           name: interval_contains_the_rate
           arguments:
@@ -32,12 +33,16 @@ models:
 
   - name: mart_group_sizes
     description: How many of the most detailed groups are large enough to be shown.
+    data_tests:
+      - is_not_empty
     columns:
       - name: second_attempt
         data_tests: [not_null, unique]
 
   - name: mart_exclusions
     description: Usable lifts and the reasons for leaving lifts out, per lift.
+    data_tests:
+      - is_not_empty
     columns:
       - name: status
         data_tests: [not_null]
@@ -45,6 +50,7 @@ models:
   - name: mart_attempt_coverage
     description: Share of lifts with reported attempts, per federation and year.
     data_tests:
+      - is_not_empty
       - is_true:
           name: coverage_is_a_share
           arguments:
@@ -55,6 +61,8 @@ models:
 
   - name: mart_missing_values
     description: Share of raw rows where an optional column is empty.
+    data_tests:
+      - is_not_empty
     columns:
       - name: column_name
         data_tests: [not_null, unique]
@@ -64,6 +72,7 @@ models:
       One row with the current release and the number of results added, changed and removed since the
       previous release. The counts are empty when there is no previous release.
     data_tests:
+      - is_not_empty
       - is_true:
           name: counts_add_up
           arguments:

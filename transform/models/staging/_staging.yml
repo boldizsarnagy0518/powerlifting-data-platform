@@ -10,6 +10,17 @@ models:
           name: positive_place_or_known_code
           arguments:
             condition: "try_cast(place as integer) > 0 or place in ('G', 'DQ', 'DD', 'NS')"
+      - is_true:
+          name: lifts_match_the_event
+          arguments:
+            condition: >
+              (contains(event, 'S')
+                  or coalesce(squat_1_kg, squat_2_kg, squat_3_kg, squat_4_kg, squat_best_kg) is null)
+              and (contains(event, 'B')
+                  or coalesce(bench_1_kg, bench_2_kg, bench_3_kg, bench_4_kg, bench_best_kg) is null)
+              and (contains(event, 'D')
+                  or coalesce(deadlift_1_kg, deadlift_2_kg, deadlift_3_kg, deadlift_4_kg,
+                      deadlift_best_kg) is null)
     columns:
       - name: result_id
         description: Row number in the raw CSV. Data line 1 is the first line after the header.
