@@ -102,7 +102,9 @@ uv run python -m checks.page_check
 ## Weekly workflow
 
 `weekly.yml` needs a repository secret called `FINGERPRINT_KEY` and GitHub Pages set to "GitHub Actions". It opens an
-issue when a step fails or when no new release has appeared for more than 7 days. GitHub turns off schedules after 60
+issue when a step fails or when no new release has appeared for more than 7 days. The run also stops when the last
+fingerprints are missing or when the main numbers moved too much. If the release is fine, start the workflow by hand with
+`new_baseline` selected. GitHub turns off schedules after 60
 days without activity. The weekly commit to `release_log.csv` prevents that. If the schedule was turned off anyway, open
 the Actions tab, choose "Weekly release" and select "Enable workflow".
 
