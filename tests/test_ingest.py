@@ -6,7 +6,7 @@ import duckdb
 import pytest
 
 from pipeline import config, ingest
-from pipeline.release_log import append_release
+from pipeline.release_log import FIELDS, append_release
 from pipeline.schema import COLUMNS
 from tests.conftest import make_zip, result
 
@@ -63,7 +63,7 @@ def test_an_unchanged_file_is_not_downloaded_again(workspace, monkeypatch):
     ],
 )
 def test_bad_release_never_replaces_the_good_one(workspace, rows, release, message):
-    append_release(config.RELEASE_LOG, ingest_rows(workspace, ROWS))
+    append_release(config.RELEASE_LOG, dict.fromkeys(FIELDS, 0) | ingest_rows(workspace, ROWS))
     before = (current_rows(), config.MANIFEST_FILE.read_text())
 
     with pytest.raises(ingest.BadReleaseError, match=message):

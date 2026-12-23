@@ -1,2 +1,2 @@
-release_id,release_date,revision,sha256,size_bytes,row_count
-2026-12-19-ff7206c5,2026-12-19,ff7206c5,1e158f9ba6c2840cc7ac432c6d28d603c32d5a775e12da625681651409d526f2,172099050,4100791
+release_id,release_date,revision,sha256,size_bytes,row_count,usable_pairs,squat_made_rate,squat_missed_rate,bench_made_rate,bench_missed_rate,deadlift_made_rate,deadlift_missed_rate
+2026-12-19-ff7206c5,2026-12-19,ff7206c5,1e158f9ba6c2840cc7ac432c6d28d603c32d5a775e12da625681651409d526f2,172099050,4100791,4286736,0.66204,0.52074,0.48911,0.34953,0.62613,0.36046

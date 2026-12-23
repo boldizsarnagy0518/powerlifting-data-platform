@@ -7,6 +7,7 @@ import pytest
 
 from checks.page_check import compare_page_with_marts
 from pipeline import config, export
+from pipeline.release_check import SuspiciousChangeError
 from pipeline.release_log import read_log
 from tests.conftest import result
 
@@ -45,7 +46,11 @@ COMPARISON = """
 """
 
 
-def test_two_releases(run_pipeline):
+def public_files() -> dict[str, bytes]:
+    return {file.name: file.read_bytes() for file in config.SITE_DATA_DIR.iterdir()}
+
+
+def test_two_releases(run_pipeline, monkeypatch):
     assert run_pipeline(FIRST_RELEASE, "2024-01-13-aaa111")
     # Nothing to compare with yet, so the counts must be empty and not zero.
     assert fetch(COMPARISON) == [(None, None, None, None, None, 2)]
@@ -58,6 +63,14 @@ def test_two_releases(run_pipeline):
 
     assert run_pipeline(SECOND_RELEASE, "2024-01-20-bbb222")
     assert fetch(COMPARISON) == [("2024-01-13-aaa111", 2, 2, 2, 2, 2)]
+    # One corrected decision moves the rate of five lifts a lot, so the release stops until
+    # somebody accepts it.
+    before = public_files()
+    with pytest.raises(SuspiciousChangeError, match="squat_made_rate went from 80.00% to 100.00%"):
+        export.main()
+    assert public_files() == before
+    assert len(read_log(config.RELEASE_LOG)) == 1
+    monkeypatch.setenv("NEW_BASELINE", "true")
     export.main()
     assert [row["release_id"] for row in read_log(config.RELEASE_LOG)] == [
         "2024-01-13-aaa111",
@@ -79,7 +92,7 @@ def test_a_failed_check_keeps_the_last_good_export(run_pipeline):
     export.main()
     # The page of a first release has nothing to compare with, and has to say so.
     assert compare_page_with_marts().differences == []
-    before = {file.name: file.read_bytes() for file in config.SITE_DATA_DIR.iterdir()}
+    before = public_files()
 
     # An equipment value that nobody has seen before passes the file checks, but not dbt.
     bad_release = [*SECOND_RELEASE, result("Test Lifter 7", Equipment="Exoskeleton")]
@@ -87,5 +100,5 @@ def test_a_failed_check_keeps_the_last_good_export(run_pipeline):
     with pytest.raises(export.ExportError, match="did not pass"):
         export.main()
 
-    assert {file.name: file.read_bytes() for file in config.SITE_DATA_DIR.iterdir()} == before
+    assert public_files() == before
     assert len(read_log(config.RELEASE_LOG)) == 1

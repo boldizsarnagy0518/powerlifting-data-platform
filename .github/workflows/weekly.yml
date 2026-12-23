@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       new_baseline:
-        description: Start the release comparison again (needed after FINGERPRINT_KEY was changed)
+        description: Accept this release without comparing it with the last one (needed after FINGERPRINT_KEY was changed, or when a strong change is real)
         type: boolean
         default: false
 
@@ -78,7 +78,10 @@ jobs:
       - name: Compare with an independent calculation
         run: uv run python -m checks.independent_check
 
+      # Also stops when the main numbers moved too much since the last release.
       - name: Write the data for the page
+        env:
+          NEW_BASELINE: ${{ inputs.new_baseline }}
         run: uv run python -m pipeline.export
 
       # Opens the page in the Chrome that GitHub's runners already have.

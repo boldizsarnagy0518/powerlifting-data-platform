@@ -89,7 +89,10 @@ message instead of reporting 4 million changes.
 3. The workflow publishes only when the whole build job passed.
 
 `release_log.csv` lists only releases that got through. New releases are compared with its last line: they
-may not be older or lose more than 1% of the rows.
+may not be older, and the export stops when the number of rows or usable pairs or the success rate of one of the six
+largest groups moved too much. The limits are in `pipeline/release_check.py`. The busiest week since 2023 used about
+a quarter of the growth limit and a sixth of the rate limit. Only one real release was available, so the weekly changes were rebuilt from the meet dates.
+They leave out old meets that are added later. If a strong change is real, `new_baseline` in the workflow accepts it.
 
 ## 8. A hand-written page instead of Evidence
 

@@ -7,13 +7,14 @@ good release stay in place.
 """
 
 import json
+import os
 import shutil
 from pathlib import Path
 
 import duckdb
 
-from pipeline import config, site_data
-from pipeline.release_log import append_release
+from pipeline import config, release_check, site_data
+from pipeline.release_log import append_release, read_log
 
 # The public files are made from these tables only. None of them has a lifter name.
 PUBLIC_TABLES = [
@@ -102,6 +103,13 @@ def main() -> None:
         if built_release != manifest["release_id"]:
             raise ExportError(f"The warehouse holds {built_release}, run dbt build again")
 
+        numbers = release_check.measure(connection, manifest["row_count"])
+        log = read_log(config.RELEASE_LOG)
+        if os.environ.get("NEW_BASELINE") == "true":
+            print("NEW_BASELINE is set, so the release is not compared with the last one.")
+        elif log:
+            release_check.compare(numbers, log[-1])
+
         files = {
             "third-attempts.json": site_data.third_attempts(connection),
             "data-quality.json": site_data.data_quality(connection, tests),
@@ -118,7 +126,7 @@ def main() -> None:
         (new_files / name).replace(config.SITE_DATA_DIR / name)
     shutil.rmtree(new_files)
 
-    append_release(config.RELEASE_LOG, manifest)
+    append_release(config.RELEASE_LOG, manifest | numbers)
     print(f"Exported {len(files)} files, {len(tests)} dbt tests passed.")
 
 
