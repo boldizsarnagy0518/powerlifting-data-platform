@@ -31,6 +31,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
 
 body {
   background: var(--floor);
@@ -78,6 +79,7 @@ nav [aria-current] { color: var(--text); text-decoration: none; }
 .lifts :checked + span { color: var(--text); border-color: var(--text); }
 .lifts label:hover { color: var(--text); }
 
+/* The big sentence of each screen. */
 .sentence {
   font-size: clamp(1.75rem, 8vw, 2.5rem);
   font-weight: 640;
@@ -137,14 +139,28 @@ circle { transform-box: fill-box; transform-origin: center; }
 .card select:disabled { color: var(--quiet); opacity: 1; cursor: default; }
 .card option { background: var(--floor); color: var(--text); }
 
-/* ---------- The quiet parts */
+/* ---------- Below the first screen */
 
-.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding: 2.5rem 1rem 0; }
-.part:last-of-type { padding-bottom: 3rem; }
-h2 { font-size: 1.25rem; font-weight: 640; line-height: 1.25; }
-.prose, .part > p, .part > div > p { max-width: 40rem; }
-.part > div > * + * { margin-top: 1rem; }
-.prose a { overflow-wrap: anywhere; }
+.legend { display: grid; gap: 0.75rem; padding: 1.5rem 1rem; color: var(--quiet); }
+.legend > p { display: flex; align-items: center; gap: 0.75rem; }
+.legend svg { width: 1.5rem; height: 1.5rem; flex: none; overflow: visible; }
+.legend .bar { height: 2.2rem; margin: 0 1rem 0 0.3rem; flex: none; }
+
+.band { padding: 6rem 1rem 0; }
+.band.first { padding-top: 2rem; }
+.band .sentence { max-width: 22ch; }
+.three, .columns { display: grid; gap: 1.5rem; margin: 2rem 0 1.25rem; }
+.three strong { display: block; margin-bottom: 0.35rem; font-size: 1.25rem; font-weight: 640; line-height: 1.25; }
+.three p, .columns p, .fold p { max-width: 40rem; }
+.columns { color: var(--quiet); }
+.note { color: var(--quiet); font-size: 0.875rem; }
+.message { padding: 2.5rem 1rem; }
+
+summary, .more { width: fit-content; min-height: 2.75rem; padding: 0.6rem 0; cursor: pointer; text-decoration: underline 1px; text-underline-offset: 0.2em; }
+summary { color: var(--quiet); }
+summary:hover, [open] > summary { color: var(--text); }
+.more { background: none; border: 0; }
+.fold p, .fold table { margin: 0.75rem 0; }
 
 table { border-collapse: collapse; width: 100%; max-width: 52rem; }
 caption { text-align: left; color: var(--quiet); padding-bottom: 0.5rem; }
@@ -155,24 +171,86 @@ thead th { color: var(--quiet); vertical-align: bottom; white-space: normal; }
 /* Long test names have no spaces, so they may break anywhere. */
 #checks th { overflow-wrap: anywhere; }
 
-/* ---------- Data quality and release pages */
+.foot { margin-top: 5rem; padding: 1.5rem 1rem 3rem; color: var(--quiet); font-size: 0.9375rem; }
+.foot p { max-width: 60rem; }
+.foot a { overflow-wrap: anywhere; }
+
+/* ---------- The story: 100 lights that move from step to step */
+
+.story { padding: 4rem 1rem 0; }
+.story .lifts { position: sticky; top: 0; z-index: 2; background: var(--floor); }
+.field { position: sticky; top: 2.75rem; z-index: 1; padding: 0.75rem 0 0.25rem; background: var(--floor); }
+#field { display: block; margin: 0 auto; height: min(46svh, 104vw); max-width: 100%; overflow: visible; }
+#field circle { transition: cx 0.9s cubic-bezier(0.3, 0, 0.2, 1), cy 0.9s cubic-bezier(0.3, 0, 0.2, 1), r 0.9s; }
+/* The empty rings are data here, so they are easier to see than on the wall. */
+#field .off { stroke: var(--iron); stroke-width: 0.3; }
+#field .white { stroke-width: 0.4; }
+.rule { fill: var(--iron); transform: scale(0.6); }
+#field text { fill: var(--quiet); font-size: 4.3px; text-anchor: middle; }
+#field .big { fill: var(--text); font-size: 7.5px; font-weight: 640; }
+.steps article { min-height: 80svh; padding-top: 2rem; }
+.steps p { margin-top: 1rem; max-width: 34rem; color: var(--quiet); }
+/* On phones the lights stay on top, so a link that gets the focus has to stop below them. */
+.steps a { display: inline-block; padding: 0.6rem 0; scroll-margin-top: calc(min(46svh, 104vw) + 5rem); }
+
+@media (prefers-reduced-motion: reduce) {
+  #field circle { transition: none; }
+}
+
+/* ---------- Data quality */
 
 header.top { padding: 1rem 1rem 0; }
 header.top > a { min-height: 2.75rem; display: flex; align-items: center; color: var(--text); text-decoration: none; }
 header.top > a:hover { text-decoration: underline 1px; }
-.part h1 { font-size: 1.75rem; font-weight: 640; font-stretch: 112%; line-height: 1.1; }
-summary, .more { min-height: 2.75rem; padding: 0.6rem 0; cursor: pointer; text-decoration: underline 1px; text-underline-offset: 0.2em; }
-.more { background: none; border: 0; }
-.year-chart { display: block; width: 100%; max-width: 52rem; }
-.year-chart text { fill: var(--quiet); font-size: 13px; }
-.year-chart .grid { stroke: var(--line); stroke-width: 1; }
-.year-chart .line { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+#content { padding-bottom: 5rem; }
+.band .card { margin: 1.5rem 0; }
+
+.years { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.years div { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+.years svg { width: 100%; overflow: visible; }
+.years .empty circle, .level { visibility: hidden; }
+/* The line for all federations has a dark edge, so it can be seen on the white lights too. */
+.level { fill: var(--text); stroke: var(--floor); stroke-width: 0.5; paint-order: stroke; }
+.level.on { visibility: visible; }
+.years strong { margin-top: 0.5rem; font-weight: 640; line-height: 1.3; }
+.years span { font-size: 0.8125rem; color: var(--quiet); }
+.years ~ .note { margin: 1rem 0 0.5rem; }
+
+/* A name, 100 lights, the share and the count. On a phone the lights have their own line. */
+.shares { padding: 0; margin: 1rem 0; list-style: none; }
+.shares li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+.shares b { font-weight: 400; }
+.shares button { min-height: 2.75rem; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; text-decoration: underline 1px; text-underline-offset: 0.2em; }
+.shares button:hover { text-decoration-thickness: 2px; }
+.shares strong { font-weight: 640; }
+.shares span { grid-column: 1 / -1; color: var(--quiet); font-size: 0.875rem; }
+.strip { grid-column: 1 / -1; grid-row: 2; width: 100%; margin: 0.25rem 0; }
+.strip line { stroke-dasharray: 0 1; stroke-linecap: round; }
+.strip .lit { stroke: var(--good); stroke-width: 0.78; }
+.strip .edge { stroke: var(--good-edge); stroke-width: 0.9; }
+.strip .rest { stroke: var(--line); stroke-width: 0.35; }
+
+/* The reasons have one light in front of the name. */
+.shares.reasons li { grid-template-columns: 1.1rem minmax(0, 1fr) auto; }
+.reasons svg { grid-column: 1; grid-row: 1; width: 1.1rem; overflow: visible; }
+.reasons span { grid-column: 2 / -1; }
+
+.hundred { display: block; width: 100%; margin: 2rem 0 1.5rem; overflow: visible; }
+.checks { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 2rem 0 1rem; }
+.checks i { width: 1.35rem; height: 1.35rem; border: 1px solid var(--good-edge); border-radius: 50%; background: var(--good); }
+.checks .red { border: 0; background: var(--miss); transform: scale(0.6); }
+.changes { display: flex; flex-wrap: wrap; gap: 1.5rem 4rem; margin-top: 2rem; }
+.changes div { display: flex; flex-direction: column-reverse; }
+.changes dt { color: var(--quiet); }
+.changes dd { margin: 0; font-size: 2.25rem; font-weight: 640; font-stretch: 112%; line-height: 1.1; }
 
 @media (max-width: 40rem) {
   table { font-size: 0.9375rem; }
   th, td { padding-left: 0.6rem; white-space: normal; }
-  .year-chart text { font-size: 26px; }
-  .year-chart text.minor { display: none; }
+}
+
+@media (max-width: 61.99rem) {
+  .years .minor { display: none; }
 }
 
 /* Five columns have to fit on the smallest phones without scrolling sideways. */
@@ -182,7 +260,6 @@ summary, .more { min-height: 2.75rem; padding: 0.6rem 0; cursor: pointer; text-d
 }
 
 @media (min-width: 62rem) {
-  header.top { padding: 1.5rem 3vw 0; }
   .stage {
     min-height: min(100svh, 62rem);
     grid-template: "top wall" auto "lifts wall" auto "result wall" 1fr "caution wall" auto "card wall" auto / minmax(20rem, 34%) 1fr;
@@ -190,14 +267,51 @@ summary, .more { min-height: 2.75rem; padding: 0.6rem 0; cursor: pointer; text-d
     padding: 1.5rem 3vw 1.5rem 3vw;
   }
   .stage .top { grid-area: top; flex-direction: column; }
-  .lifts { grid-area: lifts; }
+  .stage .lifts { grid-area: lifts; }
   .result { grid-area: result; }
   .caution { grid-area: caution; }
-  .card { grid-area: card; }
+  .stage .card { grid-area: card; }
   .wall { --light: min(calc((100svh - 14.5rem) / 25), calc(12.3vw / var(--slots))); grid-area: wall; }
   .sentence { font-size: clamp(2.25rem, 3.9vw, 4rem); }
   .good { font-size: 2rem; }
   .jump { font-size: 1rem; }
   .attempts { font-size: 0.875rem; }
-  .part { grid-template-columns: minmax(20rem, 34%) minmax(0, 1fr); column-gap: 4vw; padding: 4.5rem 3vw 0; }
+
+  .legend { grid-template-columns: auto auto minmax(0, 30rem) 1fr; align-items: center; gap: 0 3rem; padding: 1.5rem 3vw 0; }
+  .legend details { justify-self: end; }
+  .legend details[open] { grid-column: 1 / -1; justify-self: stretch; }
+
+  .story { display: grid; grid-template-columns: minmax(20rem, 34%) 1fr; column-gap: 6vw; padding: 6rem 3vw 0; }
+  .story > * { grid-row: 1; }
+  .story .lifts { grid-column: 1; align-self: start; top: 1.5rem; }
+  .steps { grid-column: 1; }
+  .field { grid-column: 2; top: 0; align-self: start; height: 100svh; display: grid; place-items: center; padding: 0; }
+  #field { height: min(92svh, 62vw); }
+  #field text { font-size: 2.5px; }
+  #field .big { font-size: 5.5px; }
+  .steps article { min-height: 100svh; display: grid; align-content: center; justify-items: start; padding: 0; }
+  .steps .sentence { font-size: clamp(2.25rem, 3.6vw, 3.75rem); }
+
+  .band { padding: 9rem 3vw 0; }
+  .band .sentence { font-size: clamp(2.25rem, 3.4vw, 3.5rem); }
+  .three, .columns { grid-template-columns: repeat(3, 1fr); gap: 5vw; margin-top: 2.5rem; }
+  .foot { padding: 1.5rem 3vw 3rem; margin-top: 7rem; }
+  .message { padding: 2.5rem 3vw; }
+
+  header.top { padding: 1.5rem 3vw 0; }
+  .band.first { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; align-items: end; gap: 0 4vw; padding-top: 3rem; }
+  .band.first .card { margin: 0; }
+  .years, .years ~ * { grid-column: 1 / -1; }
+  .years { gap: 0.55vw; margin-top: 2.5rem; }
+  .years span { font-size: clamp(0.75rem, 0.9vw, 0.875rem); }
+  .years strong { font-size: clamp(0.8125rem, 1.25vw, 1.125rem); }
+  .shares li { grid-template-columns: 15rem minmax(0, 1fr) 5rem 11rem; align-items: center; gap: 0 1.5rem; padding: 0.5rem 0; }
+  .strip { grid-column: 2; grid-row: 1; margin: 0; }
+  .shares.reasons li { grid-template-columns: 1.25rem minmax(0, 1fr) 5rem 11rem; }
+  .shares strong, .shares span { text-align: right; }
+  .shares span { grid-column: auto; font-size: 1rem; }
+  .hundred { margin: 3rem 0 2rem; }
+  .checks { gap: 0.6rem; }
+  .checks i { width: 1.9rem; height: 1.9rem; }
+  .changes dd { font-size: 3rem; }
 }

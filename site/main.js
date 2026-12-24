@@ -1,13 +1,13 @@
 // The wall of lights: 100 lights per jump size, for the chosen group of lifters.
 
-import { count, day, element, load, percent, tableRow } from "./format.js";
+import { count, day, element, load, percent, svgElement, tableRow } from "./format.js";
+import { startStory } from "./story.js";
 
 const LIFTS = { squat: "squats", bench: "bench presses", deadlift: "deadlifts" };
 const LIGHTS = 100;
 const LIGHTS_PER_ROW = 4;
 const ROWS = LIGHTS / LIGHTS_PER_ROW;
 const DISCS = [10, 5, 2.5, 1.25];
-const SVG = "http://www.w3.org/2000/svg";
 
 const find = (id) => document.getElementById(id);
 const data = await load("data/third-attempts.json");
@@ -72,12 +72,6 @@ function discs(jump) {
 }
 
 // ---------- Drawing
-
-function svgElement(tag, attributes) {
-  const node = document.createElementNS(SVG, tag);
-  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-  return node;
-}
 
 function buildColumn(jump) {
   const label = element("label", "", { class: "column" });
@@ -216,6 +210,7 @@ function fillWeightClasses() {
 find("lifts").addEventListener("change", (event) => {
   view.lift = event.target.value;
   draw();
+  story.setLift(view.lift);
 });
 
 find("wall").addEventListener("change", (event) => {
@@ -241,3 +236,4 @@ find("source").textContent =
   `Release of ${day(data.release_date)}, with ${count(data.usable_attempts)} usable third attempts.`;
 fillWeightClasses();
 draw();
+const story = startStory(data);

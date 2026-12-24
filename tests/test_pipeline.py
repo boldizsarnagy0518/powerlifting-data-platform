@@ -85,8 +85,14 @@ def test_two_releases(run_pipeline, monkeypatch):
     data = json.loads(file.read_text(encoding="utf-8"))
     data["groups"]["squat|M|83|Raw|made"][">7.5 to 10 kg"][1] -= 1
     file.write_text(json.dumps(data), encoding="utf-8")
+    file = config.SITE_DATA_DIR / "data-quality.json"
+    data = json.loads(file.read_text(encoding="utf-8"))
+    federation, years = next(iter(data["coverage"].items()))
+    years[0][1] += 1
+    file.write_text(json.dumps(data), encoding="utf-8")
     differences = compare_page_with_marts().differences
     assert any("squat, M, 83, Raw, made, >7.5 to 10 kg" in text for text in differences)
+    assert any(f"Years of {federation}, {years[0][0]}: lifts" in text for text in differences)
 
 
 def test_a_failed_check_keeps_the_last_good_export(run_pipeline, monkeypatch):

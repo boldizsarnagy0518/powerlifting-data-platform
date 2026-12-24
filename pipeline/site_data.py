@@ -43,14 +43,18 @@ def third_attempts(connection: duckdb.DuckDBPyConnection) -> dict:
         ]
 
     release = rows(connection, "select release_date from mart_release_comparison")[0]
-    usable = rows(
-        connection,
-        "select sum(lifts)::bigint as lifts from mart_exclusions where status = 'usable'",
-    )[0]
+    lifts_in_file = {
+        row["status"]: row["lifts"]
+        for row in rows(
+            connection,
+            "select status, sum(lifts)::bigint as lifts from mart_exclusions group by 1 order by 1",
+        )
+    }
     settings = yaml.safe_load(DBT_PROJECT_FILE.read_text(encoding="utf-8"))
     return {
         "release_date": release["release_date"].isoformat(),
-        "usable_attempts": usable["lifts"],
+        "usable_attempts": lifts_in_file["usable"],
+        "lifts_in_file": lifts_in_file,
         "min_group_size": settings["vars"]["min_group_size"],
         "jumps": jumps,
         "weight_classes": weight_classes,

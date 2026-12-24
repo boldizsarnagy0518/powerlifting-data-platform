@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Data quality | Third Attempts</title>
-<meta name="description" content="Which federations report attempts, what is missing and which checks passed.">
+<meta name="description" content="Which federations report attempts, what is missing, which checks passed and what changed since the last release.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'">
 <link rel="icon" href="../icon.svg">
 <link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../data/data-quality.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="../style.css">
 <script src="../theme.js"></script>
 <script src="page.js" type="module"></script>
@@ -18,89 +19,91 @@
   <a href="../">Third Attempts: success rate by jump size</a>
   <nav aria-label="Pages">
     <a href="./" aria-current="page">Data quality</a>
-    <a href="../releases/">Release changes</a>
+    <a href="#releases">Release changes</a>
     <button type="button" id="theme">Light theme</button>
   </nav>
 </header>
 <main id="content">
+<h1 class="hidden">Data quality</h1>
 
-<section class="part">
-  <h1>Data quality</h1>
-  <p>What the results on this site are built from, and what is missing.</p>
+<section class="band first" id="reported">
+  <div class="words" role="status">
+    <h2 class="sentence" id="year-sentence"></h2>
+    <p class="detail" id="year-detail"></p>
+  </div>
+  <form class="card" id="federation-form">
+    <label for="federation">Federation</label>
+    <input id="federation" type="search" list="federation-names" autocomplete="off" placeholder="all, or type a name">
+    <datalist id="federation-names"></datalist>
+  </form>
+  <div class="years" id="year-wall"></div>
+  <p class="note">A white light is a lift with at least one reported attempt. An empty ring has none. The numbers are rounded to whole lights. <span id="year-note"></span></p>
+  <details class="fold">
+    <summary>Show the numbers by year</summary>
+    <table>
+      <caption id="years-caption"></caption>
+      <thead><tr><th scope="col">Year</th><th scope="col">Lifts</th><th scope="col">Attempts reported</th></tr></thead>
+      <tbody id="years"></tbody>
+    </table>
+  </details>
 </section>
 
-<section class="part">
-  <h2>Which lifts are used</h2>
-  <div>
-    <p>Each result has up to three lifts. A lift is used when the second and third attempts are both known. A lift that fits more than one reason is counted under the first one that applies.</p>
-    <table>
-      <thead><tr><th scope="col">Status</th><th scope="col">Lifts</th><th scope="col">Share</th></tr></thead>
-      <tbody id="exclusions"></tbody>
-    </table>
+<section class="band">
+  <h2 class="sentence" id="federation-sentence"></h2>
+  <p class="detail">Choose a name to see its years on the wall above.</p>
+  <form class="card" id="federation-filters">
+    <label for="search">Name</label>
+    <input id="search" type="search" autocomplete="off" placeholder="type a part of it">
+    <label for="year">Year</label>
+    <select id="year"><option value="All">all years</option></select>
+  </form>
+  <p class="note" id="federation-count" role="status"></p>
+  <ul class="shares" id="federations"></ul>
+  <button type="button" class="more" id="show-all">Show all federations</button>
+</section>
+
+<section class="band">
+  <h2 class="sentence" id="used-sentence"></h2>
+  <p class="detail">A lift is used when the second and third attempts are both known. A lift that fits more than one reason is counted under the first one that applies.</p>
+  <svg class="hundred" id="used-lights" viewBox="0 0 25 4" aria-hidden="true"></svg>
+  <ul class="shares reasons" id="exclusions"></ul>
+  <div class="columns">
     <p>“Same lifts listed twice” is mostly lifters who entered two divisions at one meet. Their lifts happened once, so they count once.</p>
     <p>If the listings name different equipment, we count the least supportive one. That is our own assumption, not a rule of OpenPowerlifting. The file does not say what the lifter wore.</p>
     <p id="group-sizes"></p>
   </div>
 </section>
 
-<section class="part">
-  <h2>Who reports attempts, by year</h2>
-  <div>
-    <p>Share of lifts with at least one reported attempt, all federations together, since 2000.</p>
-    <svg id="year-chart" class="year-chart" viewBox="0 0 640 262" role="img" aria-label="Line chart. The table below has the same numbers."></svg>
-    <details>
-      <summary>Show the numbers by year</summary>
-      <table>
-        <thead><tr><th scope="col">Year</th><th scope="col">Lifts</th><th scope="col">Attempts reported</th></tr></thead>
-        <tbody id="years"></tbody>
-      </table>
-    </details>
-  </div>
+<section class="band">
+  <h2 class="sentence" id="missing-sentence"></h2>
+  <p class="detail">The white lights are results with a value. The share and the count are the results without one. An empty total is normal when a lifter was disqualified.</p>
+  <ul class="shares" id="missing-values"></ul>
 </section>
 
-<section class="part">
-  <h2>Who reports attempts, by federation</h2>
-  <div>
-    <form class="card" id="federation-filters">
-      <label for="year">Year</label>
-      <select id="year"><option value="All">all years</option></select>
-      <label for="search">Federation</label>
-      <input id="search" type="search" autocomplete="off" placeholder="type a name">
-    </form>
-    <p id="federation-count" role="status"></p>
+<section class="band">
+  <h2 class="sentence" id="check-count"></h2>
+  <p class="detail">One light for each check. A new release is published only when every check passes.</p>
+  <div class="checks" id="check-lights" aria-hidden="true"></div>
+  <details class="fold">
+    <summary>Show every check</summary>
     <table>
-      <thead><tr><th scope="col">Federation</th><th scope="col">Lifts</th><th scope="col">Attempts reported</th></tr></thead>
-      <tbody id="federations"></tbody>
+      <thead><tr><th scope="col">Check</th><th scope="col">Type</th><th scope="col">Result</th></tr></thead>
+      <tbody id="checks"></tbody>
     </table>
-    <button type="button" class="more" id="show-all">Show all federations</button>
-  </div>
+  </details>
 </section>
 
-<section class="part">
-  <h2>Missing values</h2>
-  <div>
-    <p>Share of result rows where a column is empty. An empty total is normal when a lifter was disqualified.</p>
-    <table>
-      <thead><tr><th scope="col">Column</th><th scope="col">Empty rows</th><th scope="col">Share</th></tr></thead>
-      <tbody id="missing-values"></tbody>
-    </table>
-  </div>
-</section>
-
-<section class="part">
-  <h2>Checks</h2>
-  <div>
-    <p id="check-count"></p>
-    <details>
-      <summary>Show every check</summary>
-      <table>
-        <thead><tr><th scope="col">Check</th><th scope="col">Type</th><th scope="col">Result</th></tr></thead>
-        <tbody id="checks"></tbody>
-      </table>
-    </details>
+<section class="band" id="releases">
+  <h2 class="sentence" id="release-sentence"></h2>
+  <p class="detail" id="release"></p>
+  <dl class="changes" id="changes" hidden></dl>
+  <div class="columns">
+    <p>The file has no stable ID for a result. We match on lifter, meet date, federation, country, meet name, event, equipment and division together. So a corrected name, date, meet, event, equipment or division appears as one removed and one added result, and the counts are estimates.</p>
+    <p id="shared-keys"></p>
+    <p>These counts compare the files themselves. A change of our own counting rules is not in them. The release log in the project names the rules behind every release. “Changed” means the result itself: bodyweight, class, attempts, total or place. Changes to age, country or points are ignored.</p>
   </div>
 </section>
 </main>
-<noscript><p class="part">This page needs JavaScript to show the numbers.</p></noscript>
+<noscript><p class="message">This page needs JavaScript to show the numbers.</p></noscript>
 </body>
 </html>
