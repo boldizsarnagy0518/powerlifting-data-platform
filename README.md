@@ -112,8 +112,8 @@ the Actions tab, choose "Weekly release" and select "Enable workflow".
 
 ## How this project was built
 
-I set the question, the requirements and the checks the result had to pass. I did not choose the powerlifting defaults
-in the rules myself. I reviewed and accepted them as a coach.
+I set the question, the requirements and the checks the result had to pass. As a coach, I reviewed the powerlifting
+rules and defaults before accepting them.
 
 ## Data and privacy
 
