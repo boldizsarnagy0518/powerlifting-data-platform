@@ -23,8 +23,9 @@ third attempt after a **made** second attempt, everybody together:
 | >10 to 15 kg | 66.1% | 38.6% | 61.6% |
 | over 15 kg | 57.9% | 28.9% | 50.9% |
 
-The page adds the filters, the results after a missed second attempt, sample sizes, 95% intervals, a data quality view
-and the changes between releases.
+The page adds the filters, sample sizes and 95% intervals. Below them, a short story follows 100 lifts from the second
+attempt to the third, also after a miss. The data quality page shows which federations report attempts, year by year,
+and what changed between releases.
 
 ## How it works
 

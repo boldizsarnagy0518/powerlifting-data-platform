@@ -127,7 +127,7 @@ goes through all 570 filter combinations, and compares every number with the mar
 the JSON files, so it also finds mistakes in the export. The weekly workflow does not publish if it finds one.
 
 *Rejected:* keeping Evidence with its own styles (the main view would still be a chart component), and a
-framework such as Svelte (a build step for three pages).
+framework such as Svelte (a build step for a few pages).
 
 ### Why a wall of lights
 
@@ -143,6 +143,27 @@ size, so a rate becomes something to count.
 *Rejected after working sketches:* loaded bars placed at the height of their success rate (it reads as an
 ordinary dot chart, and the height can be mistaken for lifting height), and a fan from the second attempt to
 each jump, as thick as its number of attempts (slow to read, and the main result was not the first thing seen).
+
+### Below the wall: the same 100 lights tell a story
+
+The wall compares jump sizes. It hides what happens after a miss behind a filter. So the part below it follows 100
+lifts from the second attempt to the third, for everybody, one lift at a time. The lights move when the reader
+scrolls, and the page scrolls as usual. With reduced motion they change without moving.
+
+- In the release of 19 December 2026, thirds after a miss were good more often with up to 5 kg more than with the
+  same weight. This is easy to read as advice. So the next step keeps the same lights on and says that the file does
+  not say why, and that this is not a reason to add weight. A test keeps these sentences in place.
+- Headlines are built from the data and make no claim about which number is higher. They were also checked with
+  invented numbers that turn the result around.
+- If one group is too small to show, the story for that lift is hidden, because it would not be about everybody.
+
+The data quality page starts with the same wall for the years since 2000, because missing attempts are its main
+limit. A visitor can choose a federation. A white light always means that something is there, and an empty ring that
+it is missing. The release changes were a page with one paragraph, so they are now a part of this page. The old
+address still leads to them.
+
+*Rejected after a working prototype:* the wall turned to weight classes (a good tool, but the same picture again below
+the first one).
 
 ## 9. Versions
 
