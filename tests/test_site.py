@@ -60,6 +60,15 @@ def test_the_limits_are_on_the_main_page():
         assert text in limits
 
 
+def test_the_page_says_that_a_label_is_the_usual_jump():
+    note = (
+        "Most jumps are exactly these sizes. The few in between, for example from pound meets or "
+        "record attempts, count in the next larger"
+    )
+    assert f"{note} column." in read("site/index.html")
+    assert f"{note} row." in read("README.md")
+
+
 def test_the_story_never_reads_as_advice():
     # The comparison after a miss looks like a tip to add weight, so these words belong to it.
     story = read("site/story.js")

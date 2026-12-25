@@ -253,8 +253,14 @@ header.top > a:hover { text-decoration: underline 1px; }
   .years .minor { display: none; }
 }
 
+/* "12.5–15 kg" needs two lines on a phone. Every label gets them, so the counts stay in line. */
+@media (max-width: 27rem) {
+  .jump { min-height: 2.5em; }
+}
+
 /* Five columns have to fit on the smallest phones without scrolling sideways. */
 @media (max-width: 24rem) {
+  .jump { font-size: 0.75rem; }
   table { font-size: 0.875rem; }
   th, td { padding-left: 0.5rem; }
 }

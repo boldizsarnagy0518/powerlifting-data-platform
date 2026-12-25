@@ -16,12 +16,15 @@ third attempt after a **made** second attempt, everybody together:
 
 | Weight added | Squat | Bench press | Deadlift |
 |---|---|---|---|
-| up to 2.5 kg | 61.4% | 50.2% | 58.4% |
-| >2.5 to 5 kg | 65.6% | 50.3% | 63.4% |
-| >5 to 7.5 kg | 69.3% | 48.7% | 66.5% |
-| >7.5 to 10 kg | 67.5% | 45.1% | 64.5% |
-| >10 to 15 kg | 66.1% | 38.6% | 61.6% |
+| 2.5 kg | 61.4% | 50.2% | 58.4% |
+| 5 kg | 65.6% | 50.3% | 63.4% |
+| 7.5 kg | 69.3% | 48.7% | 66.5% |
+| 10 kg | 67.5% | 45.1% | 64.5% |
+| 12.5–15 kg | 66.1% | 38.6% | 61.6% |
 | over 15 kg | 57.9% | 28.9% | 50.9% |
+
+Most jumps are exactly these sizes. The few in between, for example from pound meets or record attempts, count in the
+next larger row. The exact limits are in the [powerlifting rules](docs/DOMAIN_RULES.md#jump-size).
 
 The page adds the filters, sample sizes and 95% intervals. Below them, a short story follows 100 lifts from the second
 attempt to the third, also after a miss. The data quality page shows which federations report attempts, year by year,

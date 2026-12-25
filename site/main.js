@@ -1,6 +1,7 @@
 // The wall of lights: 100 lights per jump size, for the chosen group of lifters.
 
 import { count, day, element, load, percent, svgElement, tableRow } from "./format.js";
+import { JUMPS } from "./jumps.js";
 import { startStory } from "./story.js";
 
 const LIFTS = { squat: "squats", bench: "bench presses", deadlift: "deadlifts" };
@@ -19,16 +20,9 @@ let shown = null; // what the wall shows now, for the chalk marks of the next ch
 
 const inHundred = (group) => Math.round((group.successes / group.attempts) * LIGHTS);
 
-// ">2.5 to 5 kg" becomes ">2.5–5". The ">" stays, because a jump of 2.5 kg is in the group below.
-const shortJump = (jump) => jump.replace(" kg", "").replace(/(\d) to /, "$1–");
-
 function afterJump(jump) {
-  if (view.second === "made") {
-    const words = jump.replace(/>(.+) to /, "more than $1 and up to ").replace("over", "more than");
-    return `after adding ${words}`;
-  }
   if (jump === "same weight") return "when the missed weight was repeated";
-  return `after a miss and ${jump}`;
+  return `after ${view.second === "made" ? "" : "a miss, "}adding ${JUMPS[jump].words}`;
 }
 
 function lifters() {
@@ -94,7 +88,7 @@ function buildColumn(jump) {
     lights,
     bar,
     element("span", "", { class: "good" }),
-    element("span", shortJump(jump), { class: "jump" }),
+    element("span", JUMPS[jump].label, { class: "jump" }),
     element("span", "", { class: "attempts" }),
   );
   return label;
@@ -133,8 +127,8 @@ function drawWall(groups) {
     column.querySelector("input").setAttribute(
       "aria-label",
       group.hidden
-        ? `${group.jump}: fewer than ${data.min_group_size} attempts, not shown`
-        : `${group.jump}: ${good} of 100 good, ${count(group.attempts)} attempts`,
+        ? `${JUMPS[group.jump].label}: fewer than ${data.min_group_size} attempts, not shown`
+        : `${JUMPS[group.jump].label}: ${good} of 100 good, ${count(group.attempts)} attempts`,
     );
   });
 
@@ -163,14 +157,15 @@ function writeResult(groups) {
 }
 
 function writeTable(groups) {
+  const name = ({ label, limits }) => (limits ? `${label} (${limits})` : label);
   find("numbers-caption").textContent =
     `Third ${LIFTS[view.lift]} after a ${view.second} second attempt: ${lifters()}.`;
   find("numbers").replaceChildren(
     ...groups.map((group) =>
       group.hidden
-        ? tableRow([group.jump, `under ${data.min_group_size}`, "not shown", "not shown", "not shown"])
+        ? tableRow([name(JUMPS[group.jump]), `under ${data.min_group_size}`, "not shown", "not shown", "not shown"])
         : tableRow([
-            group.jump,
+            name(JUMPS[group.jump]),
             count(group.attempts),
             count(group.successes),
             percent(group.successes / group.attempts),

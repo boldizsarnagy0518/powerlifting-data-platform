@@ -20,9 +20,30 @@ from pipeline import config
 
 SITE_DIR = Path("site")
 LIFT_WORDS = {"squat": "squats", "bench": "bench presses", "deadlift": "deadlifts"}
+# What the page calls each group of jumps: the label, and the words in the big sentence.
+JUMP_WORDS = {
+    "up to 2.5 kg": ("2.5 kg", "after adding about 2.5 kg."),
+    ">2.5 to 5 kg": ("5 kg", "after adding about 5 kg."),
+    ">5 to 7.5 kg": ("7.5 kg", "after adding about 7.5 kg."),
+    ">7.5 to 10 kg": ("10 kg", "after adding about 10 kg."),
+    ">10 to 15 kg": ("12.5–15 kg", "after adding about 12.5 to 15 kg."),
+    "over 15 kg": ("over 15 kg", "after adding more than 15 kg."),
+    "same weight": ("same weight", "when the missed weight was repeated."),
+    "up to 5 kg more": ("2.5 or 5 kg more", "after a miss, adding about 2.5 or 5 kg."),
+    "over 5 kg more": ("over 5 kg more", "after a miss, adding more than 5 kg."),
+}
 STORY_STEPS = ["seconds", "thirds", "choice", "results", "why", "file"]
 EQUIPMENT = ["All", "Raw", "Wraps", "Single-ply", "Multi-ply"]
 
+# The names of the groups in the data, and older labels. Nobody should see them on the page.
+READ_OLD_LABELS = """
+() => {
+    const spoken = [...document.querySelectorAll("[aria-label]")];
+    const text = [document.body.textContent, ...spoken.map((node) => node.ariaLabel)].join(" ");
+    const old = />\\s?[\\d.]+|up to 2\\.5 kg|up to \\+?5 kg|and up to|[\\d.]+ to 5 kg/g;
+    return text.match(old) ?? [];
+}
+"""
 # For each view: set the filters like a visitor does, select every column and read the texts.
 # All views are read in one call, because the browser would draw each of them otherwise.
 READ_VIEWS = """
@@ -200,15 +221,17 @@ def check_main_page(page: Page, connection: duckdb.DuckDBPyConnection, result: C
         ).fetchall()
     }
     jumps = {"made": [], "missed": []}
-    limits = {}
+    in_table = {}
     for second, jump, over, up_to in connection.execute(
         "select second_attempt, jump_bin, over_kg::double, up_to_kg::double "
         "from jump_bins order by bin_order"
     ).fetchall():
         jumps[second].append(jump)
-        # "Up to 2.5" and "over 15" are clear. A group between two limits has to name both.
-        if over > 0 and up_to < 1000:
-            limits[jump] = (f"{over:g}", f"{up_to:g}")
+        # "Same weight" and "over 15 kg" are clear. The other labels are the usual jump of the
+        # group, so the table has to name both limits.
+        label = JUMP_WORDS[jump][0]
+        between = up_to > 0 and up_to < 1000
+        in_table[jump] = f"{label} (more than {over:g}, up to {up_to:g})" if between else label
     people = [("All", "All"), ("M", "All"), ("F", "All")]
     people += connection.execute(
         "select sex, weight_class from weight_classes order by sex, class_order"
@@ -226,25 +249,26 @@ def check_main_page(page: Page, connection: duckdb.DuckDBPyConnection, result: C
         name = f"{lift}, {sex}, {weight_class}, {equipment}, {second}"
         result.same(f"{name}: filters", view["chosen"], view_filters[1:])
         result.same(f"{name}: columns", [c["jump"] for c in view["columns"]], jumps[second])
-        result.same(f"{name}: table", [row[0] for row in view["table"]], jumps[second])
+        rows = [in_table[jump] for jump in jumps[second]]
+        result.same(f"{name}: table", [row[0] for row in view["table"]], rows)
 
         for column, row in zip(view["columns"], view["table"], strict=True):
             place = f"{name}, {column['jump']}"
             key = (lift, sex, weight_class, equipment, second, column["jump"])
             lights = (column["white"], column["red"])
-            if column["jump"] in limits:
-                over, up_to = limits[column["jump"]]
-                result.same(f"{place}: label", column["label"], f">{over}–{up_to}")
-                words = f"after adding more than {over} and up to {up_to} kg."
+            label, words = JUMP_WORDS[column["jump"]]
+            result.same(f"{place}: label", column["label"], label)
+            # The message for a view without any large group names no jump.
+            if not column["detail"].startswith("Every column"):
                 text = column["sentence"] + column["detail"]
-                # The message for a view without any large group names no jump.
-                if not column["detail"].startswith("Every column"):
-                    result.same(f"{place}: jump in words", words in text, True)
+                result.same(f"{place}: jump in words", words in text, True)
             if key not in published:
                 result.same(f"{place}: lights", lights, (0, 0))
                 result.same(f"{place}: number", column["good"], "–")
                 result.same(f"{place}: table", row[2:], ["not shown"] * 3)
                 result.same(f"{place}: sentence", column["sentence"], "Too few attempts to show.")
+                spoken = f"{label}: fewer than "
+                result.same(f"{place}: spoken label", column["spoken"][: len(spoken)], spoken)
                 continue
 
             seen.add(key)
@@ -254,11 +278,11 @@ def check_main_page(page: Page, connection: duckdb.DuckDBPyConnection, result: C
             result.same(f"{place}: lights", lights, (int(good), 100 - int(good)))
             result.share(f"{place}: number", f"{good}%", successes, attempts)
             result.same(f"{place}: attempts", column["attempts"], count)
-            spoken = f"{column['jump']}: {good} of 100 good, {count} attempts"
+            spoken = f"{label}: {good} of 100 good, {count} attempts"
             result.same(f"{place}: spoken label", column["spoken"], spoken)
 
-            start = f"{good} of 100 third {LIFT_WORDS[lift]} were good "
-            result.same(f"{place}: sentence", column["sentence"][: len(start)], start)
+            sentence = f"{good} of 100 third {LIFT_WORDS[lift]} were good {words}"
+            result.same(f"{place}: sentence", column["sentence"], sentence)
             result.same(f"{place}: detail", f" of {count} attempts " in column["detail"], True)
             result.same(f"{place}: table counts", row[1:3], [count, f"{successes:,}"])
             for text in (column["detail"], " ".join(row[3:])):
@@ -274,6 +298,9 @@ def check_main_page(page: Page, connection: duckdb.DuckDBPyConnection, result: C
     source = page.locator("#source").text_content()
     result.same("Usable attempts", f" {usable:,} usable" in source, True)
     check_story(page, connection, result)
+    for second in jumps:
+        page.select_option("#second", second)
+        result.same(f"Old labels, {second}", page.evaluate(READ_OLD_LABELS), [])
 
 
 def check_story(page: Page, connection: duckdb.DuckDBPyConnection, result: Comparison) -> None:
@@ -376,14 +403,18 @@ def check_story(page: Page, connection: duckdb.DuckDBPyConnection, result: Compa
         words(
             "choice",
             f"Now 100 missed seconds. {sizes[largest]} times the lifter "
-            + ("takes the same weight again." if largest == 0 else f"chooses {jump}."),
-            f"{sizes[0]} times it is the same weight, {sizes[1]} times up to 5 kg more, and "
-            f"{sizes[2]} times more than that. The rules do not allow less weight.",
+            + (
+                "takes the same weight again."
+                if largest == 0
+                else f"chooses {JUMP_WORDS[jump][0]}."
+            ),
+            f"{sizes[0]} times it is the same weight, {sizes[1]} times about 2.5 or 5 kg more, "
+            f"and {sizes[2]} times more than that. The rules do not allow less weight.",
             [
                 str(sizes[0]),
                 "same again",
                 str(sizes[1]),
-                "up to +5 kg",
+                "+2.5 or 5 kg",
                 str(sizes[2]),
                 "over +5 kg",
             ],
@@ -396,13 +427,13 @@ def check_story(page: Page, connection: duckdb.DuckDBPyConnection, result: Compa
             result.share(f"Story, {lift}: rate {i}", rates[i], successes, attempts)
             exact = sizes[i] * successes / attempts
             result.lights(f"Story, {lift}: good lights {i}", white, exact, 100)
-        captions = [rates[0], "same again", rates[1], "up to +5 kg", rates[2], "over +5 kg"]
+        captions = [rates[0], "same again", rates[1], "+2.5 or 5 kg", rates[2], "over +5 kg"]
         words(
             "results",
             f"With the same weight, {rates[0][:-1]} of 100 were good. "
-            f"With up to 5 kg more, {rates[1][:-1]}.",
+            f"With about 2.5 or 5 kg more, {rates[1][:-1]}.",
             f"That is {choices[0][0]:,} third {many} with the missed weight again, and "
-            f"{choices[1][0]:,} with up to 5 kg more. With over 5 kg more it was "
+            f"{choices[1][0]:,} with about 2.5 or 5 kg more. With over 5 kg more it was "
             f"{rates[2][:-1]} of 100, from {choices[2][0]:,}.",
             captions,
         )

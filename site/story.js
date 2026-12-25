@@ -2,6 +2,7 @@
 // It always shows everybody, so it follows the lift of the first screen but not the filters.
 
 import { count, svgElement } from "./format.js";
+import { JUMPS } from "./jumps.js";
 
 const LIGHTS = 100;
 const LIFTS = {
@@ -78,7 +79,7 @@ const results = (group) => [...lights("white", good(group)), ...lights("red", gr
 const rate = (group) => Math.round(group.rate * 100);
 
 const CHOICE_PLACES = [{ middle: 21, perRow: 6 }, { middle: 66, perRow: 3 }, { middle: 91, perRow: 2 }];
-const CHOICE_NAMES = { "same weight": "same again", "up to 5 kg more": "up to +5 kg", "over 5 kg more": "over +5 kg" };
+const CHOICE_NAMES = { "same weight": "same again", "up to 5 kg more": "+2.5 or 5 kg", "over 5 kg more": "over +5 kg" };
 
 function choicePiles(choices, kindsOf, numberOf) {
   return {
@@ -117,13 +118,13 @@ function tell(data, lift) {
     },
     choice: {
       ...choicePiles(n.choices, (choice) => lights("off", choice.lights), (choice) => choice.lights),
-      heading: `Now 100 missed seconds. ${n.largest.lights} times the lifter ${n.largest === same ? "takes the same weight again" : `chooses ${n.largest.jump}`}.`,
-      text: `${same.lights} times it is the same weight, ${little.lights} times up to 5 kg more, and ${more.lights} times more than that. The rules do not allow less weight.`,
+      heading: `Now 100 missed seconds. ${n.largest.lights} times the lifter ${n.largest === same ? "takes the same weight again" : `chooses ${JUMPS[n.largest.jump].label}`}.`,
+      text: `${same.lights} times it is the same weight, ${little.lights} times about 2.5 or 5 kg more, and ${more.lights} times more than that. The rules do not allow less weight.`,
     },
     results: {
       ...afterMiss,
-      heading: `With the same weight, ${rate(same)} of 100 were good. With up to 5\u00a0kg more, ${rate(little)}.`,
-      text: `That is ${count(same.attempts)} third ${many} with the missed weight again, and ${count(little.attempts)} with up to 5 kg more. With over 5 kg more it was ${rate(more)} of 100, from ${count(more.attempts)}.`,
+      heading: `With the same weight, ${rate(same)} of 100 were good. With about 2.5 or 5\u00a0kg more, ${rate(little)}.`,
+      text: `That is ${count(same.attempts)} third ${many} with the missed weight again, and ${count(little.attempts)} with about 2.5 or 5 kg more. With over 5 kg more it was ${rate(more)} of 100, from ${count(more.attempts)}.`,
     },
     why: {
       ...afterMiss,

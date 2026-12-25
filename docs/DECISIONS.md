@@ -139,6 +139,9 @@ size, so a rate becomes something to count.
 - Misses are red and also smaller, so the colour is not the only sign.
 - The page opens on the most common jump in the group and not on the one with the highest rate.
 - After a change of lift or filter, lines on the wall mark the previous choice.
+- A label is the usual jump of its group, such as "5 kg", and a note says that the few jumps in between are counted
+  there too. Only the page uses these labels (`site/jumps.js`). The data keeps the exact names, so older releases still
+  work. *Rejected:* ">2.5–5", which is exact but slow to read. The table still shows the limits.
 
 *Rejected after working sketches:* loaded bars placed at the height of their success rate (it reads as an
 ordinary dot chart, and the height can be mistaken for lifting height), and a fan from the second attempt to

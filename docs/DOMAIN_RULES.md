@@ -58,8 +58,13 @@ was checked, and there was no rule for 0 kg. Every line of `release_log.csv` nam
 - Jump = weight of the third attempt minus weight of the second, both without the sign.
 - After a missed second, the jump is measured from the weight that was missed. Zero means a repeat.
 - Jumps are in kilograms and not in percent of the second attempt. **Confirmed 4**
-- Jump sizes include their upper limit: exactly 5 kg is in ">2.5 to 5 kg". The limits are in
-  `transform/seeds/jump_bins.csv`. **Confirmed 5**
+- Jump sizes include their upper limit: "5 kg" on the page is more than 2.5 and up to 5 kg, and "12.5–15 kg" is more
+  than 10 and up to 15 kg. After a miss, "2.5 or 5 kg more" is more than 0 and up to 5 kg. The limits are in
+  `transform/seeds/jump_bins.csv`, where the group names still spell them out. **Confirmed 5**
+- The labels name the usual jump. In the release of 19 December 2026, after a made second, 96.4%, 96.3%, 94.1% and 95.9%
+  of the jumps in the first four groups are exactly 2.5, 5, 7.5 and 10 kg. In the fifth, 94.9% are 12.5 to 15 kg. After
+  a miss, 94.8% of the small increases are exactly 2.5 or 5 kg. The others can come from pound meets (10 lb is about
+  4.5 kg) or record attempts. The file does not mark either.
 - After a made second there are six sizes. After a missed second there are three, because few lifters add
   weight after a miss.
 - A jump of 2.5 kg can also mean that nobody submitted a weight in time. The data cannot show this.
