@@ -119,7 +119,7 @@ Version 1 used the older npm version of Evidence, because the new one needs a se
 serve files. It worked, but it looked like every other dashboard. It also needed Node, a build step and
 hundreds of packages, and it loaded a database into the browser to show a few numbers.
 
-Now `site/` holds plain HTML, CSS and JavaScript. `export.py` writes three small JSON files (the main one is
+Now `site/` holds plain HTML, CSS and JavaScript. `export.py` writes two small JSON files (the main one is
 about 30 kB compressed), and only when every dbt test passed. The page makes no request to another site.
 
 The price is that nobody else tests this code. So `checks/page_check.py` opens the finished page in a browser,
