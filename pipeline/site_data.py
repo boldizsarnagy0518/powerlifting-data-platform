@@ -1,4 +1,4 @@
-"""Turn the published marts into the three small JSON files that the page reads.
+"""Turn the published marts into one JSON file per page.
 
 The files hold counts and interval limits. The page works out the percentages itself, and
 checks/page_check.py compares what it shows with the marts.
@@ -69,6 +69,7 @@ def data_quality(connection: duckdb.DuckDBPyConnection, tests: list[dict]) -> di
             [row["meet_year"], row["lifts"], row["lifts_with_attempts"]]
         )
     return {
+        "release": releases(connection),
         "exclusions": rows(
             connection,
             """

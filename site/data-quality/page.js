@@ -10,7 +10,8 @@ const ROWS = LIGHTS / PER_ROW;
 const LEVEL = 0.2; // how thick the line for all federations is
 
 const find = (id) => document.getElementById(id);
-const [data, release] = await Promise.all([load("../data/data-quality.json"), load("../data/releases.json")]);
+const data = await load("../data/data-quality.json");
+const release = data.release;
 const sum = (values) => values.reduce((a, b) => a + b, 0);
 const inHundred = (share) => Math.round(share * LIGHTS);
 

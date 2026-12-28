@@ -95,6 +95,7 @@ uv run python -m checks.page_check
 ## Limits
 
 - About half of all recorded lifts have no attempts, because many federations publish only the best lift.
+- The checks may miss errors within a small group, such as wrong units in one federation.
 - The data does not say how hard the second attempt was. That is the main reason why the rates are not advice.
 - Weight classes are worked out from bodyweight, so they can differ from the class a lifter entered.
 - The intervals treat attempts as independent, although many lifters appear more than once. Counted per lifter, the

@@ -13,7 +13,7 @@ import re
 import shutil
 import urllib.request
 import zipfile
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import duckdb
@@ -110,7 +110,10 @@ def check_content(
         ).fetchone()
     if rows < min_rows:
         raise BadReleaseError(f"Only {rows:,} rows, expected at least {min_rows:,}")
-    if last_meet > date.fromisoformat(release_date):
+    released = date.fromisoformat(release_date)
+    if released > datetime.now(UTC).date() + timedelta(days=1):
+        raise BadReleaseError(f"Release {release_date} is more than one day in the future (UTC)")
+    if last_meet > released:
         raise BadReleaseError(f"Meet date {last_meet} is after the release date {release_date}")
     if previous:
         if release_date < previous["release_date"]:
