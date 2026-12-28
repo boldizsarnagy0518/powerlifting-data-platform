@@ -16,6 +16,7 @@ import hmac
 import json
 import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import duckdb
 
@@ -131,7 +132,26 @@ def main() -> None:
     release_id = manifest["release_id"]
     target = config.FINGERPRINT_DIR / f"{release_id}.parquet"
     if target.exists():
-        print(f"Fingerprints for {release_id} already exist.")
+        with TemporaryDirectory(dir=config.FINGERPRINT_DIR) as folder, duckdb.connect() as db:
+            fresh = Path(folder) / target.name
+            write_fingerprints(release_id, key, fresh)
+            # Compare counts of each pair so row order is irrelevant and duplicates still count.
+            different = db.execute(
+                """
+                select 1 from (
+                    select *, 1 as delta from read_parquet(?)
+                    union all
+                    select *, -1 as delta from read_parquet(?)
+                )
+                group by release_id, result_key, content_hash
+                having sum(delta) <> 0
+                limit 1
+                """,
+                [str(target), str(fresh)],
+            ).fetchone()
+        if different:
+            raise SystemExit(f"Release {release_id} has different results under the same ID.")
+        print(f"Verified existing fingerprints for {release_id}.")
         return
     write_fingerprints(release_id, key, target)
 

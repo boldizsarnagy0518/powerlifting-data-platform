@@ -1,6 +1,7 @@
 import hashlib
 import json
 import traceback
+from datetime import UTC, datetime, timedelta
 
 import duckdb
 import pytest
@@ -95,6 +96,15 @@ def test_a_new_baseline_accepts_lost_rows(workspace, monkeypatch):
     append_release(config.RELEASE_LOG, dict.fromkeys(FIELDS, 0) | ingest_rows(workspace, ROWS))
     monkeypatch.setenv("NEW_BASELINE", "true")
     assert ingest_rows(workspace, ROWS[:1], "2024-01-20-bbb222")["row_count"] == 1
+
+
+@pytest.mark.parametrize("new_baseline", ["false", "true"])
+def test_release_date_can_be_at_most_tomorrow_utc(workspace, monkeypatch, new_baseline):
+    monkeypatch.setenv("NEW_BASELINE", new_baseline)
+    today = datetime.now(UTC).date()
+    ingest_rows(workspace, ROWS, f"{today + timedelta(days=1)}-aaa111")
+    with pytest.raises(ingest.BadReleaseError, match="more than one day"):
+        ingest_rows(workspace, ROWS, f"{today + timedelta(days=2)}-bbb222")
 
 
 def test_too_few_rows_are_rejected(workspace):

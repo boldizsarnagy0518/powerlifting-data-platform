@@ -55,11 +55,9 @@ def test_two_releases(run_pipeline, monkeypatch):
     # Nothing to compare with yet, so the counts must be empty and not zero.
     assert fetch(COMPARISON) == [(None, None, None, None, None, 2)]
     export.main()
-    assert sorted(file.name for file in config.SITE_DATA_DIR.iterdir()) == [
-        "data-quality.json",
-        "releases.json",
-        "third-attempts.json",
-    ]
+    assert set(public_files()) == {"data-quality.json", "third-attempts.json"}
+    first = json.loads(public_files()["data-quality.json"])["release"]
+    assert first["release_id"] == "2024-01-13-aaa111"
 
     # A second revision on the same day. Its hash sorts before the first one, so only the order in
     # the release log says which one is older.
@@ -78,6 +76,8 @@ def test_two_releases(run_pipeline, monkeypatch):
         "2024-01-13-aaa111",
         "2024-01-13-000222",
     ]
+    # Even if the old standalone file is still available, the page must ignore it.
+    (config.SITE_DATA_DIR / "releases.json").write_text(json.dumps(first), encoding="utf-8")
     assert compare_page_with_marts().differences == []
 
     # The comparison is only worth something if it notices a wrong number.

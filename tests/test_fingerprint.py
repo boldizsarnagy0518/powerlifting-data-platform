@@ -31,6 +31,22 @@ def test_fingerprint_file_has_only_numbers_and_the_release(workspace):
     assert b"Test Lifter" not in file.read_bytes()
 
 
+def test_repeated_release_id_requires_the_same_results(workspace):
+    def run(rows):
+        ingest.ingest_zip(make_zip(workspace / "new.zip", rows), min_rows=1)
+        fingerprint.main()
+
+    a, b = result("A"), result("B")
+    run([a, a, b])
+    target = config.FINGERPRINT_DIR / "2024-01-13-aaa111.parquet"
+    original = target.read_bytes()
+    run([b, a, a])  # Same results in a different order.
+    for changed in ([a, b, b], [a, a, b | {"Squat3Kg": "-200"}], [a, a, b, b]):
+        with pytest.raises(SystemExit, match="2024-01-13-aaa111.*different"):
+            run(changed)
+        assert target.read_bytes() == original
+
+
 def test_another_key_is_refused(workspace, monkeypatch):
     ingest.ingest_zip(make_zip(workspace / "new.zip", [result("Test Lifter 1")]), min_rows=1)
     fingerprint.main()

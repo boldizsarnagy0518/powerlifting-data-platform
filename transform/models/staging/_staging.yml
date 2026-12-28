@@ -32,6 +32,7 @@ models:
       - name: sex
         description: M, F or Mx (a gender-neutral category).
         data_tests:
+          - not_null
           - accepted_values:
               arguments: {values: [M, F, Mx]}
       - name: event
@@ -42,6 +43,7 @@ models:
       - name: equipment
         description: The equipment category the lifter entered, not what was worn.
         data_tests:
+          - not_null
           - accepted_values:
               arguments: {values: [Raw, Wraps, Single-ply, Multi-ply, Unlimited, Straps]}
       - name: lifter_name

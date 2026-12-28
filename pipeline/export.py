@@ -124,7 +124,6 @@ def main() -> None:
         files = {
             "third-attempts.json": site_data.third_attempts(connection),
             "data-quality.json": site_data.data_quality(connection, tests),
-            "releases.json": site_data.releases(connection),
         }
         for name, content in files.items():
             text = json.dumps(content, ensure_ascii=False, separators=(",", ":"))

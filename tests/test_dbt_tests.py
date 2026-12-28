@@ -27,6 +27,14 @@ def failed_tests() -> set[str]:
     return {r["unique_id"].split(".")[2] for r in run["results"] if r["status"] != "pass"}
 
 
+def test_missing_sex_and_equipment_stop_the_build(run_pipeline):
+    rows = [result("A", Sex="", Equipment=""), result("B", Squat3Kg="-200", Best3SquatKg="190")]
+    assert not run_pipeline(rows, "2024-01-13-aaa111")
+    failed = failed_tests()
+    assert "not_null_stg_opl__results_sex" in failed
+    assert "not_null_stg_opl__results_equipment" in failed
+
+
 def test_broken_tables_are_noticed(run_pipeline, run_dbt):
     assert run_pipeline(ROWS, "2024-01-13-aaa111")
 
